@@ -5,7 +5,7 @@
 Signal is a map-first telecom infrastructure explorer and client-side connection diagnostics application for India. It combines nationwide OpenStreetMap telecom features with a separate OpenCelliD study around Kattankulathur. Built for JioCoder Hackathon 2026.
 
 - [Current public release · v0.8.4-rc.8](https://signal-alpha-dusky.vercel.app)
-- **India release candidate** · v0.9.0-rc.1
+- **India release candidate** · v0.9.0-rc.2
 - **Source Licence:** [MIT License](LICENSE) (datasets, basemap tiles, map styles, and fonts retain their respective licences below)
 
 ![Signal Explore showing mapped telecom features across India](docs/screenshots/readme/india-overview.webp)

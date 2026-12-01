@@ -107,3 +107,104 @@ test("national compare, route, density and Passport keep mapped and cell evidenc
   await page.getByTestId("pp-tab").getByRole("radio", { name: /History/ }).click();
   await expect(page.getByTestId("history-analysis")).toHaveCount(1);
 });
+
+test("hides regional cells on India overview, keeps OSM filters active outside Kattankulathur, and reveals cells on study zoom", async ({ page }) => {
+  await page.goto("/");
+  await waitForMap(page);
+  await idle(page);
+
+  // India overview hides regional 1,021 cell bubble and keeps cellular filters collapsed/disabled while OSM structure filter stays live.
+  const overviewCells = await page.evaluate(() => window.__signal!.map.queryRenderedFeatures({ layers: ["cell-clusters", "cell-groups"] }).length);
+  expect(overviewCells).toBe(0);
+
+  await openPanel(page);
+  await expect(page.getByTestId("cellular-filters-unavailable")).toBeVisible();
+  await expect(page.getByTestId("cellular-filters-unavailable")).not.toHaveAttribute("open", "");
+  await page.getByTestId("cellular-filters-unavailable").locator("summary").click();
+  await expect(page.getByTestId("major-filter").getByRole("radio").first()).toBeDisabled();
+
+  const totalOsm = Number((await page.getByTestId("metric-structures").locator(".metric-value").innerText()).replace(/,/g, ""));
+  await page.getByTestId("kind-filter").selectOption("telecom_facility");
+  const facilityOsm = Number((await page.getByTestId("metric-structures").locator(".metric-value").innerText()).replace(/,/g, ""));
+  expect(facilityOsm).toBeGreaterThan(0);
+  expect(facilityOsm).toBeLessThan(totalOsm);
+  await page.getByTestId("kind-filter").selectOption("all");
+
+  // Browsing Kattankulathur at study-area zoom reveals cellular clusters/groups and enables operator/radio filters.
+  await page.evaluate(() => window.__signal!.map.jumpTo({ center: [80.04, 12.82], zoom: 12 }));
+  await idle(page);
+  await expect.poll(() => page.evaluate(() => window.__signal!.map.queryRenderedFeatures({ layers: ["cell-clusters", "cell-groups"] }).length)).toBeGreaterThan(0);
+  await expect(page.getByTestId("major-filter").getByRole("radio", { name: "Jio" })).toBeEnabled();
+  await expect(page.getByTestId("radio-filter")).toBeVisible();
+});
+
+test("geolocation distinguishes permission pending (no premature timeout), acquiring, granted fix, denied, and genuine post-grant timeout", async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    const listeners = new Set<() => void>();
+    let state: PermissionState = "prompt";
+    const statusObj = {
+      get state() { return state; },
+      onchange: null as ((this: PermissionStatus, ev: Event) => unknown) | null,
+      addEventListener(_: string, cb: EventListenerOrEventListenerObject) { if (typeof cb === "function") listeners.add(cb as () => void); },
+      removeEventListener(_: string, cb: EventListenerOrEventListenerObject) { if (typeof cb === "function") listeners.delete(cb as () => void); },
+      dispatchEvent: () => true,
+    } as unknown as PermissionStatus;
+    Object.defineProperty(navigator, "permissions", {
+      configurable: true,
+      value: { query: async () => statusObj },
+    });
+    let onOk: PositionCallback | null = null;
+    let onErr: PositionErrorCallback | null = null;
+    navigator.geolocation.getCurrentPosition = (ok, err) => { onOk = ok; onErr = err ?? null; };
+    Reflect.set(window, "__geoCtrl", {
+      emitTimeout: () => onErr?.({ code: 3, message: "timeout", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError),
+      setState(next: PermissionState) { state = next; listeners.forEach((cb) => cb()); },
+      deliverFix(lat: number, lon: number) { onOk?.({ coords: { latitude: lat, longitude: lon, accuracy: 25, altitude: null, altitudeAccuracy: null, heading: null, speed: null }, timestamp: Date.now(), toJSON: () => ({}) } as GeolocationPosition); },
+    });
+  });
+
+  await page.goto("/");
+  await waitForMap(page);
+  await page.getByTestId("locate-me").click();
+  await openPanel(page);
+  await expect(page.getByTestId("loc-pending")).toBeVisible();
+
+  // Advancing 12s while permission prompt sits open must stay pending and suppress premature timeout.
+  await page.clock.runFor(12_000);
+  await page.evaluate(() => (window as unknown as { __geoCtrl: { emitTimeout: () => void } }).__geoCtrl.emitTimeout());
+  await expect(page.getByTestId("loc-pending")).toBeVisible();
+  await expect(page.getByTestId("loc-timeout")).toHaveCount(0);
+
+  // Granting permission switches to acquiring state, then fix succeeds without leaking coordinates.
+  await page.evaluate(() => (window as unknown as { __geoCtrl: { setState: (s: PermissionState) => void } }).__geoCtrl.setState("granted"));
+  await expect(page.getByTestId("loc-locating")).toBeVisible();
+  await page.evaluate(() => (window as unknown as { __geoCtrl: { deliverFix: (a: number, b: number) => void } }).__geoCtrl.deliverFix(19.074, 72.875));
+  await expect(page.getByTestId("loc-outside")).toBeVisible();
+  await expect(page.getByTestId("me-marker")).toBeVisible();
+
+  // Clear, return to prompt -> denied shows honest denial with no marker.
+  const lowerSheet = async () => {
+    for (let i = 0; i < 2 && (await page.getByTestId("context-panel").getAttribute("data-sheet")) === "full"; i++) {
+      await page.getByTestId("sheet-handle").click();
+      await page.waitForTimeout(250);
+    }
+  };
+  await page.getByTestId("loc-clear").click();
+  await page.evaluate(() => (window as unknown as { __geoCtrl: { setState: (s: PermissionState) => void } }).__geoCtrl.setState("prompt"));
+  await lowerSheet();
+  await page.getByTestId("locate-me").click();
+  await expect(page.getByTestId("loc-pending")).toBeVisible();
+  await page.evaluate(() => (window as unknown as { __geoCtrl: { setState: (s: PermissionState) => void } }).__geoCtrl.setState("denied"));
+  await expect(page.getByTestId("loc-denied")).toBeVisible();
+  await expect(page.getByTestId("me-marker")).toHaveCount(0);
+
+  // Clear, set already granted -> advancing 15s triggers genuine acquisition timeout.
+  await page.getByTestId("loc-denied").getByRole("button", { name: "Dismiss" }).click();
+  await page.evaluate(() => (window as unknown as { __geoCtrl: { setState: (s: PermissionState) => void } }).__geoCtrl.setState("granted"));
+  await lowerSheet();
+  await page.getByTestId("locate-me").click();
+  await expect(page.getByTestId("loc-locating")).toBeVisible();
+  await page.clock.runFor(15_500);
+  await expect(page.getByTestId("loc-timeout")).toBeVisible();
+});

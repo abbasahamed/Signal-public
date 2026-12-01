@@ -24,3 +24,20 @@ export function fromGeolocation(pos: { coords: { latitude: number; longitude: nu
 }
 export const isStale = (p: DevicePosition, now: number) => now - p.at > STALE_AFTER_MS;
 export const fmtAccuracy = (m: number | null) => (m === null ? "not reported" : m >= 1000 ? `±${(m / 1000).toFixed(1)} km` : `±${Math.round(m)} m`);
+
+/**
+ * Classifies a GeolocationPositionError without falsely reporting timeout while a browser permission prompt is still open.
+ */
+export function classifyGeolocationError(
+  code: number,
+  permState: PermissionState | null,
+  elapsedMs: number,
+  promptGraceMs = 1500,
+): "pending" | "denied" | "timeout" | "unavailable" {
+  if (code === 1) return "denied";
+  if (code === 3) {
+    if (permState === "prompt" && elapsedMs >= promptGraceMs) return "pending";
+    return "timeout";
+  }
+  return "unavailable";
+}

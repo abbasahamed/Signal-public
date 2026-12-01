@@ -65,7 +65,7 @@ export function MapFallback({ reason, mode, groups, compareLocations, onGroup, o
   );
 }
 
-export type LocStatus = "idle" | "locating" | "ok" | "denied" | "unavailable" | "timeout" | "unsupported";
+export type LocStatus = "idle" | "pending" | "locating" | "ok" | "denied" | "unavailable" | "timeout" | "unsupported";
 
 /** Explains the result of an explicit location request. The position never leaves this component tree. */
 export function LocationNotice({ status, inside, distanceKm, canScanOutside = false, position, stale = false, watching = false, mapAvailable = true, onlineMap = false, localMap = "idle", streetDetail = null, onOnlineMap, onWatch, onRecentre, onScan, onStudyArea, onRetry, onClear }: {
@@ -76,7 +76,26 @@ export function LocationNotice({ status, inside, distanceKm, canScanOutside = fa
   onScan: () => void; onStudyArea: () => void; onRetry: () => void; onClear: () => void;
 }) {
   if (status === "idle") return null;
-  if (status === "locating") return <EmptyState icon={Navigation2} title="Finding your location…" testId="loc-locating">Your browser may ask for permission. Signal uses the position only on this device.</EmptyState>;
+  if (status === "pending") {
+    return (
+      <EmptyState icon={Navigation2} title="Waiting for location permission" testId="loc-pending">
+        Respond to your browser’s location prompt to continue. Signal uses the position only on this device.
+        <span className="locate-actions">
+          <button type="button" className="btn btn--secondary btn--sm" onClick={onClear}>Cancel</button>
+        </span>
+      </EmptyState>
+    );
+  }
+  if (status === "locating") {
+    return (
+      <EmptyState icon={Navigation2} title="Acquiring your position…" testId="loc-locating">
+        Waiting for a device fix. Signal uses the position only on this device.
+        <span className="locate-actions">
+          <button type="button" className="btn btn--secondary btn--sm" onClick={onClear}>Cancel</button>
+        </span>
+      </EmptyState>
+    );
+  }
   if (status !== "ok") {
     const text: Record<string, [string, string]> = {
       denied: ["Location access was denied", "Signal works without it. You can allow location for this site in your browser settings."],

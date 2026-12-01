@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { coordKey, groupByCoordinate } from "@/lib/aggregate";
 import { countBy, distanceMeters, inBBox, isValidLatLon, recordsWithinRadius } from "@/lib/geo";
 import { fromFeature, type SignalFeatureCollection } from "@/lib/geojson";
-import { bboxAreaKm2, distanceToBBox, scanScopeStatus } from "@/lib/scope";
+import { bboxAreaKm2, CELLULAR_MIN_ZOOM, distanceToBBox, isCellularStudyInView, scanScopeStatus } from "@/lib/scope";
 import { compareOperators, operatorsByCount, type CompareLocation } from "@/lib/compare";
 import { parseUrlState, serializeUrlState, type UrlState, type Workspace } from "@/lib/url-state";
 import { CompareView } from "@/components/compare";
@@ -28,7 +28,7 @@ import { clampRadius, compareLocations, DEFAULT_RADIUS_M, shareInsideBBox, type 
 import { densityGrid, densityToGeoJSON, type GridSize } from "@/lib/density";
 import { outsideMask, routeGeo } from "@/lib/insights-geo";
 import { legacyOperatorParam, MAJOR_GROUPS, majorOf, OPERATOR_DISCLOSURE, type MajorGroup } from "@/lib/operator-identity";
-import { fromGeolocation, isStale, type DevicePosition } from "@/lib/device-location";
+import { classifyGeolocationError, fromGeolocation, isStale, type DevicePosition } from "@/lib/device-location";
 import { hasStreetDetail, loadedPack, loadPack, packZoomAt } from "@/lib/local-basemap";
 import { BUILD } from "@/lib/build-info";
 import { analyseRoute, clampHalfWidth, DEFAULT_HALF_WIDTH_M, pathLengthM, ROUTE_LIMITS, validateRoute, type LatLon } from "@/lib/route";
@@ -188,6 +188,15 @@ export default function Explore({ regionId }: { regionId: string }) {
     privateCamera.current = on;
     if (on) pauseBasemap.current?.();
     setBasemapPrivate(on);
+  }, []);
+  const permRef = useRef<{ status: PermissionStatus; handler: () => void } | null>(null);
+  const acqTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cleanupLocationWait = useCallback(() => {
+    if (acqTimerRef.current !== null) { clearTimeout(acqTimerRef.current); acqTimerRef.current = null; }
+    if (permRef.current) {
+      permRef.current.status.removeEventListener("change", permRef.current.handler);
+      permRef.current = null;
+    }
   }, []);
   const locationRequest = useRef(0);
   const [share, setShare] = useState<{ open: boolean; url: string | null }>({ open: false, url: null });
@@ -421,6 +430,7 @@ export default function Explore({ regionId }: { regionId: string }) {
   };
   const onFix = (request: number, pos: GeolocationPosition, move: boolean) => {
     if (request !== locationRequest.current) return;
+    cleanupLocationWait();
     const p = fromGeolocation(pos);
     if (!isValidLatLon(p.lat, p.lon)) { setLocStatus("unavailable"); return; }
     setMe(p); setLocStatus("ok"); setClock(Date.now());
@@ -434,14 +444,81 @@ export default function Explore({ regionId }: { regionId: string }) {
   const locate = () => {
     if (me && locStatus === "ok") { centreOnMe(me); return; } // the locate control recentres once a position is known
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) { setLocStatus("unsupported"); return; }
+    cleanupLocationWait();
     setLocStatus("locating"); openOnSheet();
     void loadPack(); // the offline map is fetched whole, so the request says nothing about where you are
     const request = ++locationRequest.current;
-    navigator.geolocation.getCurrentPosition(
-      (pos) => onFix(request, pos, true),
-      (err) => { if (request === locationRequest.current) setLocStatus(err.code === 1 ? "denied" : err.code === 3 ? "timeout" : "unavailable"); },
-      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 },
-    );
+    let permState: PermissionState | null = null;
+    let geoInFlight = true;
+    let settled = false;
+
+    const armAcquisitionTimer = () => {
+      if (acqTimerRef.current !== null) clearTimeout(acqTimerRef.current);
+      acqTimerRef.current = setTimeout(() => {
+        if (settled || request !== locationRequest.current) return;
+        settled = true;
+        locationRequest.current++;
+        cleanupLocationWait();
+        setLocStatus("timeout");
+      }, 15_000);
+    };
+
+    const issuePosition = (withTimeout: boolean) => {
+      const startedAt = Date.now();
+      navigator.geolocation.getCurrentPosition(
+        (pos) => { settled = true; onFix(request, pos, true); },
+        (err) => {
+          if (settled || request !== locationRequest.current) return;
+          geoInFlight = false;
+          const next = classifyGeolocationError(err.code, permState, Date.now() - startedAt);
+          if (next === "pending") { setLocStatus("pending"); return; }
+          settled = true;
+          cleanupLocationWait();
+          setLocStatus(next);
+        },
+        withTimeout ? { enableHighAccuracy: false, timeout: 15_000, maximumAge: 60_000 } : { enableHighAccuracy: false, maximumAge: 60_000 },
+      );
+    };
+
+    // Call synchronously during the user click so browsers always preserve the activation and display the prompt.
+    issuePosition(false);
+
+    const perms = navigator.permissions;
+    if (perms?.query) {
+      perms.query({ name: "geolocation" }).then((ps) => {
+        if (settled || request !== locationRequest.current) return;
+        permState = ps.state;
+        if (ps.state === "prompt") setLocStatus("pending");
+        else if (ps.state === "granted") { setLocStatus("locating"); armAcquisitionTimer(); }
+        else if (ps.state === "denied") {
+          settled = true;
+          locationRequest.current++;
+          cleanupLocationWait();
+          setLocStatus("denied");
+          return;
+        }
+        const onPermChange = () => {
+          if (settled || request !== locationRequest.current) return;
+          permState = ps.state;
+          if (ps.state === "granted") {
+            setLocStatus("locating");
+            armAcquisitionTimer();
+            if (!geoInFlight) { geoInFlight = true; issuePosition(true); }
+          } else if (ps.state === "denied") {
+            settled = true;
+            locationRequest.current++;
+            cleanupLocationWait();
+            setLocStatus("denied");
+          }
+        };
+        ps.addEventListener("change", onPermChange);
+        permRef.current = { status: ps, handler: onPermChange };
+      }).catch(() => {
+        if (!settled && request === locationRequest.current) armAcquisitionTimer();
+      });
+    } else {
+      armAcquisitionTimer();
+    }
   };
   const stopWatching = useCallback(() => {
     if (watchId.current !== null && typeof navigator !== "undefined" && navigator.geolocation) navigator.geolocation.clearWatch(watchId.current);
@@ -458,11 +535,12 @@ export default function Explore({ regionId }: { regionId: string }) {
     );
     setWatching(true);
   };
-  useEffect(() => stopWatching, [stopWatching]); // unmount: no watcher survives
+  useEffect(() => () => { cleanupLocationWait(); stopWatching(); }, [cleanupLocationWait, stopWatching]); // unmount: no watcher or listener survives
   // Age label for the last fix; ticks only while a position is held.
   useEffect(() => { if (!me) return; const t = setInterval(() => setClock(Date.now()), 30_000); return () => clearInterval(t); }, [me]);
   const clearLocation = () => {
     locationRequest.current++;
+    cleanupLocationWait();
     stopWatching();
     setMe(null); setLocStatus("idle"); setOnlineMap(false);
     if (scan?.origin === "location") { setScan(null); if (view.kind === "scan") setView({ kind: "overview" }); }
@@ -564,6 +642,8 @@ export default function Explore({ regionId }: { regionId: string }) {
   // ---- overview panel (Precision Editorial dossier: heading → figures → scan → filters → disclosures)
   const advancedActive = [operator !== "all", kind !== "all"].filter(Boolean).length;
   const hiddenLayers = [!visible.cells, !visible.structures].filter(Boolean).length;
+  const cellularInView = isCellularStudyInView(national, camera, scopeBbox, scan) || selectedRecord?.recordType === "estimated_cell" || selectedGroup !== null || meInside === true;
+  const cellularFilterActive = radio !== "all" || operator !== "all" || major !== "all";
   const overview = (
     <div className="view" data-testid="overview">
       <header className="overview-head">
@@ -622,41 +702,73 @@ export default function Explore({ regionId }: { regionId: string }) {
             </form>
           </Section>
 
-          <Section title="Operator" id="sec-major" action={filtersActive ? <button type="button" className="link-btn" onClick={() => { setRadio("all"); setOperator("all"); setKind("all"); setMajor("all"); }}>Reset filters</button> : undefined}>
-            <SegmentedControl label="Major operator" value={major} onChange={(v) => setMajor(v as "all" | MajorGroup)} testId="major-filter" size="sm"
-              options={[{ value: "all", label: "All" }, ...MAJOR_GROUPS.map((g) => ({ value: g.id, label: g.short }))]} />
-            <p className="field-hint" data-testid="major-hint">
-              {major === "all" ? "Jio and Vi (legacy Idea) are directory matches. Vi includes historical Hutch/Vodafone records by corporate lineage. Other: Aircel, Tata Docomo, Reliance Communications (legacy)."
-                : `${(majorCounts[major] ?? 0).toLocaleString("en-IN")} records. ${major === "jio" ? "Directory match for code 405-869; not in the 2018 ITU list." : major === "vi" ? "Vi (legacy Idea, directory match) and Vodafone (historical Hutch assignments, Vi lineage)." : major === "other" ? "Historical assignments: Aircel, Tata Docomo and Reliance Communications (not Jio)." : "Official 2018 ITU assignment."}`}
-            </p>
-          </Section>
-
-          {radios.length > 0 && (
-            <Section title="Radio" id="sec-radio">
-              <SegmentedControl label="Radio technology" value={radio} onChange={setRadio} testId="radio-filter"
-                options={[{ value: "all", label: "All" }, ...radios.map((r) => ({ value: r, label: r }))]} />
+          {(!national || cellularInView) ? <>
+            <Section title="Operator" id="sec-major" action={filtersActive ? <button type="button" className="link-btn" onClick={() => { setRadio("all"); setOperator("all"); setKind("all"); setMajor("all"); }}>Reset filters</button> : undefined}>
+              <SegmentedControl label="Major operator" value={major} onChange={(v) => setMajor(v as "all" | MajorGroup)} testId="major-filter" size="sm"
+                options={[{ value: "all", label: "All" }, ...MAJOR_GROUPS.map((g) => ({ value: g.id, label: g.short }))]} />
+              <p className="field-hint" data-testid="major-hint">
+                {major === "all" ? "Jio and Vi (legacy Idea) are directory matches. Vi includes historical Hutch/Vodafone records by corporate lineage. Other: Aircel, Tata Docomo, Reliance Communications (legacy)."
+                  : `${(majorCounts[major] ?? 0).toLocaleString("en-IN")} records. ${major === "jio" ? "Directory match for code 405-869; not in the 2018 ITU list." : major === "vi" ? "Vi (legacy Idea, directory match) and Vodafone (historical Hutch assignments, Vi lineage)." : major === "other" ? "Historical assignments: Aircel, Tata Docomo and Reliance Communications (not Jio)." : "Official 2018 ITU assignment."}`}
+              </p>
             </Section>
-          )}
 
-          <details className="more" data-testid="more-filters" {...(advancedActive ? { open: true } : {})}>
-            <summary>Operator and structure type<span className="more-meta">{advancedActive ? `${advancedActive} active` : "All"}</span><ChevronDown size={16} className="more-chevron" aria-hidden /></summary>
-            <div className="more-body">
-              {operators.length > 0 && (
-                <FilterControl label="Network operator" hint={OPERATOR_DISCLOSURE} value={operator} onChange={setOperator} testId="operator-filter"
-                  options={[{ value: "all", label: "All operators" }, ...operators.map(([o, n]) => ({ value: o, label: `${o} (${n})` }))]} />
-              )}
-              {kinds.length > 0 && (
-                <FilterControl label="Structure type" value={kind} onChange={setKind} testId="kind-filter"
+            {radios.length > 0 && (
+              <Section title="Radio" id="sec-radio">
+                <SegmentedControl label="Radio technology" value={radio} onChange={setRadio} testId="radio-filter"
+                  options={[{ value: "all", label: "All" }, ...radios.map((r) => ({ value: r, label: r }))]} />
+              </Section>
+            )}
+
+            <details className="more" data-testid="more-filters" {...(advancedActive ? { open: true } : {})}>
+              <summary>Operator and structure type<span className="more-meta">{advancedActive ? `${advancedActive} active` : "All"}</span><ChevronDown size={16} className="more-chevron" aria-hidden /></summary>
+              <div className="more-body">
+                {operators.length > 0 && (
+                  <FilterControl label="Network operator" hint={OPERATOR_DISCLOSURE} value={operator} onChange={setOperator} testId="operator-filter"
+                    options={[{ value: "all", label: "All operators" }, ...operators.map(([o, n]) => ({ value: o, label: `${o} (${n})` }))]} />
+                )}
+                {kinds.length > 0 && (
+                  <FilterControl label="Structure type" value={kind} onChange={setKind} testId="kind-filter"
+                    options={[{ value: "all", label: "All structures" }, ...kinds.map(([k, n]) => ({ value: k, label: `${KIND_LABELS[k] ?? k} (${n})` }))]} />
+                )}
+              </div>
+            </details>
+          </> : <>
+            {kinds.length > 0 && (
+              <Section title="Structure type" id="sec-kind" action={kind !== "all" ? <button type="button" className="link-btn" onClick={() => setKind("all")}>Reset</button> : undefined}>
+                <FilterControl label="OpenStreetMap structure" value={kind} onChange={setKind} testId="kind-filter"
                   options={[{ value: "all", label: "All structures" }, ...kinds.map(([k, n]) => ({ value: k, label: `${KIND_LABELS[k] ?? k} (${n})` }))]} />
-              )}
-            </div>
-          </details>
+              </Section>
+            )}
+            <details className="more" data-testid="cellular-filters-unavailable" {...(cellularFilterActive ? { open: true } : {})}>
+              <summary>Cellular operator filters<span className="more-meta">Kattankulathur only</span><ChevronDown size={16} className="more-chevron" aria-hidden /></summary>
+              <div className="more-body">
+                <p className="field-hint" data-testid="cellular-filters-note">
+                  Operator and radio filters apply only to the 1,021 Kattankulathur cellular records. Zoom to Kattankulathur or <Link className="link-btn" href="/regional">open the regional study</Link> to use them.
+                </p>
+                {cellularFilterActive && (
+                  <button type="button" className="link-btn" onClick={() => { setRadio("all"); setOperator("all"); setMajor("all"); }}>Reset cellular filters</button>
+                )}
+                <fieldset disabled style={{ border: 0, margin: 0, padding: 0, opacity: 0.6 }}>
+                  <SegmentedControl label="Major operator" value={major} onChange={() => {}} testId="major-filter" size="sm"
+                    options={[{ value: "all", label: "All" }, ...MAJOR_GROUPS.map((g) => ({ value: g.id, label: g.short }))]} />
+                  {radios.length > 0 && (
+                    <SegmentedControl label="Radio technology" value={radio} onChange={() => {}} testId="radio-filter"
+                      options={[{ value: "all", label: "All" }, ...radios.map((r) => ({ value: r, label: r }))]} />
+                  )}
+                  {operators.length > 0 && (
+                    <FilterControl label="Network operator" value={operator} onChange={() => {}} testId="operator-filter"
+                      options={[{ value: "all", label: "All operators" }, ...operators.map(([o, n]) => ({ value: o, label: `${o} (${n})` }))]} />
+                  )}
+                </fieldset>
+              </div>
+            </details>
+          </>}
 
           <details className="more" data-testid="more-layers" open>
             <summary>Layers and key<span className="more-meta">{hiddenLayers ? `${hiddenLayers} hidden` : "All shown"}</span><ChevronDown size={16} className="more-chevron" aria-hidden /></summary>
             <div className="more-body">
               <LayerSelector layers={[
-                { id: "cells", label: "Cell records", detail: `OpenCelliD, approximate${scopeArea ? `, ${Math.round(scopeArea)} km² study area` : ""}`, swatch: "cell", checked: visible.cells, onChange: (v) => setVisible((s) => ({ ...s, cells: v })), testId: "layer-cells" },
+                { id: "cells", label: "Cell records", detail: `OpenCelliD, approximate${scopeArea ? `, ${Math.round(scopeArea)} km² study area` : ""}${national ? ` (zoom ≥ ${CELLULAR_MIN_ZOOM})` : ""}`, swatch: "cell", checked: visible.cells, onChange: (v) => setVisible((s) => ({ ...s, cells: v })), testId: "layer-cells" },
                 { id: "structures", label: "Mapped structures", detail: "OpenStreetMap", swatch: "structure", checked: visible.structures, onChange: (v) => setVisible((s) => ({ ...s, structures: v })), testId: "layer-structures" },
                 ...(scopeBbox ? [{ id: "scope", label: "Dataset boundary", detail: "Where cell records were collected", swatch: "scope" as const, checked: visible.scope, onChange: (v: boolean) => setVisible((s) => ({ ...s, scope: v })), testId: "layer-scope" }] : []),
               ]} />
@@ -836,6 +948,7 @@ export default function Explore({ regionId }: { regionId: string }) {
             onUnavailable={(reason) => { setMapUnavailable(reason); setPickMode(false); mapRef.current = null; pauseBasemap.current = null; }}
             attribution={{ cells: cellLayer ? `<a href="https://opencellid.org" target="_blank" rel="noreferrer">© OpenCelliD</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> · filtered and normalised` : null, structures: osmLayer ? `<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a> ODbL` : null }}
             clusterStructures={national}
+            cellMinZoom={national ? CELLULAR_MIN_ZOOM : undefined}
             initialView={national ? { center: INDIA.center, zoom: isSheet ? 3.1 : 3.8 } : { center: [80.04, 12.82], zoom: isSheet ? 11.9 : 12.3 }}
             onSelectGroup={selectGroup} onSelectRecord={(id) => selectRecord(id)} onPick={(p) => {
               if (inLocCompare && locPick) {
@@ -862,10 +975,10 @@ export default function Explore({ regionId }: { regionId: string }) {
           {/* Labelled, always-visible location action (the map-control icon alone was easy to miss) */}
           <div className="map-locbar">
           <button type="button" className="locate-pill" data-testid="locate-me" data-state={me && locStatus === "ok" ? "located" : locStatus}
-            onClick={locate} disabled={locStatus === "locating"}
-            aria-label={me && locStatus === "ok" ? "You are here: centre the map on your location" : locStatus === "locating" ? "Finding your location" : "Locate me: show your location on the map"}>
+            onClick={locate} disabled={locStatus === "locating" || locStatus === "pending"}
+            aria-label={me && locStatus === "ok" ? "You are here: centre the map on your location" : locStatus === "pending" ? "Waiting for location permission" : locStatus === "locating" ? "Acquiring your location" : "Locate me: show your location on the map"}>
             <span className="locate-pill-dot" aria-hidden />
-            {me && locStatus === "ok" ? <>You are here<span className="locate-pill-sub">Recentre</span></> : locStatus === "locating" ? "Locating…" : locStatus === "denied" ? "Location blocked" : "Locate me"}
+            {me && locStatus === "ok" ? <>You are here<span className="locate-pill-sub">Recentre</span></> : locStatus === "pending" ? "Waiting for permission…" : locStatus === "locating" ? "Locating…" : locStatus === "denied" ? "Location blocked" : "Locate me"}
           </button>
           {basemapPrivate && localMap === "loading" && (
             <span className="map-context" role="status" data-testid="map-offline-loading">Loading the offline map…<span className="map-context-sub"> · streets appear in a moment</span></span>
@@ -884,7 +997,7 @@ export default function Explore({ regionId }: { regionId: string }) {
           )}
           </div>
           <MapControls onZoomIn={() => mapRef.current?.zoomIn()} onZoomOut={() => mapRef.current?.zoomOut()} onFit={fitScope}
-            onScanCentre={scanHere} pickMode={pickMode} onTogglePick={() => setPickMode((p) => !p)} onLocate={locate} locating={locStatus === "locating"} located={!!me && locStatus === "ok"} showScan={!inInsights && !inLocCompare} />
+            onScanCentre={scanHere} pickMode={pickMode} onTogglePick={() => setPickMode((p) => !p)} onLocate={locate} locating={locStatus === "locating" || locStatus === "pending"} located={!!me && locStatus === "ok"} showScan={!inInsights && !inLocCompare} />
           </>)}
           {inInsights && insMode === "route" && editing && !mapUnavailable && <div className="map-hint" role="status" data-testid="route-hint">Click or tap the map to add waypoints · Finish in the panel</div>}
           {inLocCompare && locPick && !mapUnavailable && <div className="map-hint" role="status" data-testid="loc-hint">Click the map to place area {locPick.toUpperCase()} · <kbd>Esc</kbd> to cancel</div>}

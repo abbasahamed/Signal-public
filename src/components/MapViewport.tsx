@@ -50,6 +50,7 @@ export interface MapViewportProps {
   pickMode: boolean;
   attribution: { cells: string | null; structures: string | null };
   clusterStructures?: boolean;
+  cellMinZoom?: number;
   initialView: { center: [number, number]; zoom: number };
   mode: "explore" | "compare" | "insights";
   /** Insights overlay (Phase 05); null outside Insights. */
@@ -178,9 +179,10 @@ function install(map: MapLibreMap, p: MapViewportProps, t: MapTokens) {
       "icon-allow-overlap": true, "icon-ignore-placement": true,
     },
   });
+  const cellZoom = p.cellMinZoom ? { minzoom: p.cellMinZoom } : {};
   // Spatial clusters of several reported locations: neutral disc + ring.
   map.addLayer({
-    id: "cell-clusters", type: "circle", source: "cells", filter: ["has", "point_count"],
+    id: "cell-clusters", type: "circle", source: "cells", filter: ["has", "point_count"], ...cellZoom,
     paint: {
       "circle-color": t["map-cluster"], "circle-stroke-color": t["map-cluster-ring"], "circle-stroke-width": 1.5,
       "circle-radius": SQRT_RADIUS("records", 11, 0.45),
@@ -188,7 +190,7 @@ function install(map: MapLibreMap, p: MapViewportProps, t: MapTokens) {
   });
   // One reported (rounded) coordinate shared by N cell records: accent disc sized by N.
   map.addLayer({
-    id: "cell-groups", type: "circle", source: "cells", filter: ["!", ["has", "point_count"]],
+    id: "cell-groups", type: "circle", source: "cells", filter: ["!", ["has", "point_count"]], ...cellZoom,
     paint: {
       "circle-color": t["map-cell"], "circle-stroke-color": t["map-cell-ring"],
       "circle-stroke-width": ["case", ["boolean", ["feature-state", "hover"], false], 3.5, 2],
@@ -196,10 +198,10 @@ function install(map: MapLibreMap, p: MapViewportProps, t: MapTokens) {
     },
   });
   if (glyphs) {
-    map.addLayer({ id: "cell-cluster-label", type: "symbol", source: "cells", filter: ["has", "point_count"],
+    map.addLayer({ id: "cell-cluster-label", type: "symbol", source: "cells", filter: ["has", "point_count"], ...cellZoom,
       layout: { "text-field": ["to-string", ["get", "records"]], "text-font": FONT, "text-size": 11.5, "text-allow-overlap": true },
       paint: { "text-color": t["map-cluster-ink"] } });
-    map.addLayer({ id: "cell-group-label", type: "symbol", source: "cells", filter: ["!", ["has", "point_count"]],
+    map.addLayer({ id: "cell-group-label", type: "symbol", source: "cells", filter: ["!", ["has", "point_count"]], ...cellZoom,
       layout: { "text-field": ["to-string", ["get", "count"]], "text-font": FONT, "text-size": ["interpolate", ["linear"], ["sqrt", ["get", "count"]], 1, 10, 15, 12.5], "text-allow-overlap": true },
       paint: { "text-color": t["map-cell-ink"] } });
   }
@@ -520,7 +522,7 @@ export default function MapViewport(props: MapViewportProps) {
     const p = latest.current;
     const z = map.getZoom();
     const want = new Set<string>();
-    if (p.mode === "explore" && p.visible.cells && z >= 10 && map.getSource("cells")) {
+    if (p.mode === "explore" && p.visible.cells && z >= Math.max(10, p.cellMinZoom ?? 0) && map.getSource("cells")) {
       const bounds = map.getBounds();
       const highZoom = z >= 13.5;
       const medZoom = z >= 12;

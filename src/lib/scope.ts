@@ -69,6 +69,20 @@ export function boundsScopeStatus(query: BBox, regions: readonly BBox[]): ScopeS
   return uncovered(query, regions).length ? "partial" : "inside";
 }
 
+export const CELLULAR_MIN_ZOOM = 10;
+
+export function isCellularStudyInView(
+  national: boolean,
+  camera: { lat: number; lon: number; zoom: number } | null,
+  scopeBbox: BBox | null,
+  scan: { centre: { lat: number; lon: number }; radiusM: number } | null,
+): boolean {
+  if (!national) return true;
+  if (!scopeBbox) return false;
+  if (scan && scanScopeStatus(scan.centre, Math.max(scan.radiusM, 1000), scopeBbox) !== "outside") return true;
+  return camera !== null && camera.zoom >= CELLULAR_MIN_ZOOM && distanceToBBox(camera, scopeBbox) <= 25_000;
+}
+
 export function scanRegionsStatus(centre: {lat: number; lon: number}, radiusM: number, regions: readonly BBox[]): ScopeStatus {
   const relevant = regions.filter((box) => scanScopeStatus(centre, radiusM, box) !== "outside");
   if (!relevant.length) return "outside";

@@ -2,6 +2,12 @@
 
 Versions are release candidates for the JioCoder Hackathon 2026 submission. Dates are IST.
 
+## 0.9.0-rc.2 (1 Dec 2026)
+
+- Hide regional Kattankulathur OpenCelliD clusters below study-area zoom on India overview; show cellular layers only when zoomed into the study area or opening `/regional`.
+- Distinguish geolocation permission pending, denied, acquiring position, and genuine post-grant timeouts without triggering a timeout while the browser permission prompt sits open.
+- Make Explore operator filters context-aware: keep nationwide OSM `Structure type` enabled across India and collapse/disable Kattankulathur cellular filters outside the study area.
+
 ## 0.9.0-rc.1 (1 Dec 2026)
 
 - India opens on the nationwide OpenStreetMap telecom extract. Explore loads all 3,659 features from one verified static bundle. The separate Kattankulathur study retains 1,021 cellular records.
