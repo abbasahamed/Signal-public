@@ -15,4 +15,8 @@ export const CHENNAI_CHENGALPATTU: Region = {
   center: [80.15, 12.95],
 };
 
-export const REGIONS: Record<string, Region> = { [CHENNAI_CHENGALPATTU.id]: CHENNAI_CHENGALPATTU };
+export const INDIA: Region = {
+  id: "india", name: "India", bbox: [68, 6.5, 97.5, 37.5], center: [82.75, 23],
+};
+
+export const REGIONS: Record<string, Region> = { [INDIA.id]: INDIA, [CHENNAI_CHENGALPATTU.id]: CHENNAI_CHENGALPATTU };

@@ -5,7 +5,7 @@ const fmt = (n: number) => n.toLocaleString("en-IN");
 
 test.describe("data, attribution and selection", () => {
   test("counts come from the dataset and attribution is visible", async ({ page, request }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     const manifest = await (await request.get("/data/chennai-chengalpattu/manifest.json")).json();
     const cells = manifest.layers.find((l: { source: string }) => l.source === "opencellid");
@@ -27,7 +27,7 @@ test.describe("data, attribution and selection", () => {
   });
 
   test("clicking a mapped structure shows its record", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     const { rec, x, y } = await focusOn(page, "mapped_infrastructure", 16);
     await page.mouse.click(x, y);
@@ -37,7 +37,7 @@ test.describe("data, attribution and selection", () => {
   });
 
   test("clicking a cell location opens its same-coordinate group and records", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     const { rec, x, y } = await focusOn(page, "estimated_cell", 14);
     const expected = await page.evaluate(([la, lo]) => window.__signal!.records().filter((r) => r.lat === la && r.lon === lo).length, [rec.lat, rec.lon]);
@@ -54,7 +54,7 @@ test.describe("data, attribution and selection", () => {
 
 test.describe("filters and Area Scan after migration", () => {
   test("operator and radio filters narrow cell records", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await openPanel(page);
     const bsnl = await page.evaluate(() => window.__signal!.allRecords().filter((r) => r.networkOperator === "BSNL").length);
@@ -72,7 +72,7 @@ test.describe("filters and Area Scan after migration", () => {
   });
 
   test("Area Scan counts equal an independent geodesic count", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await page.evaluate(() => window.__signal!.map.jumpTo({ center: [80.0442, 12.8231], zoom: 12 }));
     await idle(page);
@@ -94,7 +94,7 @@ test.describe("filters and Area Scan after migration", () => {
   });
 
   test("radius is raised to 1 km for rounded cell positions", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await openPanel(page);
     await page.getByTestId("radius").fill("300");
@@ -106,7 +106,7 @@ test.describe("filters and Area Scan after migration", () => {
 
 test.describe("study-area messaging", () => {
   test("outside the study area says data is unavailable, not no coverage", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await page.evaluate(() => window.__signal!.map.jumpTo({ center: [80.2757, 13.0827], zoom: 12 }));
     await idle(page);
@@ -116,7 +116,7 @@ test.describe("study-area messaging", () => {
   });
 
   test("inside the study area, zero matches is distinguished from unavailable data", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     const combo = await page.evaluate(() => {
       const cells = window.__signal!.allRecords().filter((r) => r.recordType === "estimated_cell");
@@ -143,7 +143,7 @@ test.describe("study-area messaging", () => {
 
 test.describe("theme", () => {
   test("choice persists across reloads and themes the map", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await setTheme(page, "Dark");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -159,7 +159,7 @@ test.describe("theme", () => {
   });
 
   test("switching theme keeps camera, filters and selection", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await openPanel(page);
     const bsnl = await page.evaluate(() => window.__signal!.allRecords().filter((r) => r.networkOperator === "BSNL").length);
@@ -187,7 +187,7 @@ test.describe("theme", () => {
 test.describe("states", () => {
   test("error state when the dataset cannot be fetched", async ({ page }) => {
     await page.route("**/data/*/manifest.json", (r) => r.fulfill({ status: 500, body: "boom" }));
-    await page.goto("/");
+    await page.goto("/regional");
     await expect(page.getByTestId("error")).toContainText("HTTP 500");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dataset unavailable");
     await expect(page.getByTestId("legend")).toHaveCount(0);
@@ -196,13 +196,13 @@ test.describe("states", () => {
 
   test("empty state for a dataset with no records", async ({ page }) => {
     await page.route("**/data/*/manifest.json", (r) => r.fulfill({ json: { schemaVersion: 1, region: { id: "x", name: "Empty test region", bbox: [0, 0, 1, 1] }, generatedAt: "", layers: [], blocked: [] } }));
-    await page.goto("/");
+    await page.goto("/regional");
     await expect(page.getByTestId("empty")).toBeVisible();
   });
 
   test("records stay usable when the basemap provider fails", async ({ page }) => {
     await page.route("https://tiles.openfreemap.org/**", (r) => r.abort());
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await expect(page.getByTestId("basemap-error")).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId("metric-cells")).toContainText(/\d/);
@@ -211,7 +211,7 @@ test.describe("states", () => {
 
 test.describe("navigation and keyboard", () => {
   test("responsive primary navigation; unavailable destinations explain themselves", async ({ page, isMobile }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     const shown = page.getByTestId(isMobile ? "nav-bottom" : "nav-top");
     await expect(shown).toBeVisible();
@@ -227,7 +227,7 @@ test.describe("navigation and keyboard", () => {
   });
 
   test("search, selection and scan work from the keyboard", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press("Tab");
@@ -264,7 +264,7 @@ test.describe("navigation and keyboard", () => {
 test.describe("mobile bottom sheet", () => {
   test("expands, collapses and opens on selection without covering attribution", async ({ page, isMobile }) => {
     test.skip(!isMobile, "sheet layout only");
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     const handle = page.getByTestId("sheet-handle");
     const sheet = page.getByTestId("context-panel");
@@ -292,7 +292,7 @@ export type { Rec };
 
 test.describe("Phase 02.1 refinements", () => {
   test("Enter in the radius field runs an Area Scan", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await openPanel(page);
     await page.getByTestId("radius").fill("2500");
@@ -301,7 +301,7 @@ test.describe("Phase 02.1 refinements", () => {
   });
 
   test("a new panel view starts at its headline", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await openPanel(page);
     await page.locator(".context-scroll").evaluate((el) => { el.scrollTop = el.scrollHeight; });
@@ -312,7 +312,7 @@ test.describe("Phase 02.1 refinements", () => {
   });
 
   test("selection ring is sized to the selected marker", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     const { rec, x, y } = await focusOn(page, "estimated_cell", 14);
     await page.mouse.click(x, y);
@@ -328,7 +328,7 @@ test.describe("Phase 02.1 refinements", () => {
 
   test("touch layouts get 40-44 px controls and an inline legend", async ({ page, isMobile }) => {
     test.skip(!isMobile, "coarse pointer only");
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await openPanel(page);
     await expect(page.getByTestId("legend-inline")).toBeVisible();
@@ -345,7 +345,7 @@ test.describe("Phase 02.1 refinements", () => {
 
   test("keyboard focus inside a peeking sheet expands it; a cancelled drag does not lock the sheet", async ({ page, isMobile }) => {
     test.skip(!isMobile, "sheet layout only");
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     const sheet = page.getByTestId("context-panel");
     await expect(sheet).toHaveAttribute("data-sheet", "peek");

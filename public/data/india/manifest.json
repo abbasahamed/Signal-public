@@ -1,0 +1,2258 @@
+{
+  "schemaVersion": 1,
+  "id": "signal-india",
+  "datasets": [
+    {
+      "id": "osm-india",
+      "source": "openstreetmap",
+      "version": "d2a8ad27a5085ee1",
+      "coverage": [
+        [
+          68,
+          6.5,
+          97.5,
+          37.5
+        ]
+      ],
+      "completeness": "complete",
+      "recordCount": 3659,
+      "partitions": [
+        {
+          "id": "g2_10_74",
+          "region": "g2_10_74",
+          "bounds": [
+            74,
+            10,
+            76,
+            12
+          ],
+          "dataBounds": [
+            75.347258,
+            10.7820125,
+            75.9967415,
+            11.9888241
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_10_74.json.gz",
+          "sha256": "59cb623e6327cbe86a9b21ef2620f77a442cc4e02d0f82003ac9743a4b1c2489",
+          "bytes": 2592,
+          "decodedBytes": 19278,
+          "recordCount": 57,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_10_76",
+          "region": "g2_10_76",
+          "bounds": [
+            76,
+            10,
+            78,
+            12
+          ],
+          "dataBounds": [
+            76.0022887,
+            10.000891,
+            77.9886035,
+            11.8846483
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_10_76.json.gz",
+          "sha256": "5555c26a48a5e72e00267f794afd0b30da96875e274c46672e61ee4983b93f0d",
+          "bytes": 7061,
+          "decodedBytes": 60189,
+          "recordCount": 177,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_10_78",
+          "region": "g2_10_78",
+          "bounds": [
+            78,
+            10,
+            80,
+            12
+          ],
+          "dataBounds": [
+            78.0443981,
+            10.1734701,
+            79.8504433,
+            11.9954696
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_10_78.json.gz",
+          "sha256": "ebe7d8540bc37b1da72fc4cffdbed9132f79f33cbd84e3c5fb704b5833c6b3ef",
+          "bytes": 2003,
+          "decodedBytes": 18232,
+          "recordCount": 54,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_12_74",
+          "region": "g2_12_74",
+          "bounds": [
+            74,
+            12,
+            76,
+            14
+          ],
+          "dataBounds": [
+            74.7917348,
+            12.045512,
+            75.965193,
+            13.3672139
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_12_74.json.gz",
+          "sha256": "f6b7ad554cb97a2791bde1c574855fa4207214a87bafe62ad27b96adfbfabc9d",
+          "bytes": 2116,
+          "decodedBytes": 15986,
+          "recordCount": 47,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_12_76",
+          "region": "g2_12_76",
+          "bounds": [
+            76,
+            12,
+            78,
+            14
+          ],
+          "dataBounds": [
+            76.0915393,
+            12.2862782,
+            77.963917,
+            13.7555245
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_12_76.json.gz",
+          "sha256": "ecbcb44e3a69e20e7637c63f8fae0f4d2444cc830f3ad4d8494800bda9cf66d5",
+          "bytes": 4813,
+          "decodedBytes": 44150,
+          "recordCount": 130,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_12_78",
+          "region": "g2_12_78",
+          "bounds": [
+            78,
+            12,
+            80,
+            14
+          ],
+          "dataBounds": [
+            78.0859454,
+            12.0137784,
+            79.9764009,
+            13.907952
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_12_78.json.gz",
+          "sha256": "5ff22c24820694874e329bf3d0307d8eafb7e774e0667aeee5644f8003713334",
+          "bytes": 1248,
+          "decodedBytes": 8755,
+          "recordCount": 26,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_12_80",
+          "region": "g2_12_80",
+          "bounds": [
+            80,
+            12,
+            82,
+            14
+          ],
+          "dataBounds": [
+            80.0100463,
+            12.5971789,
+            80.3178716,
+            13.7259404
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_12_80.json.gz",
+          "sha256": "c59789d5ccb3a53a6b7cf988a7dfa812a0109ad39ec9e8510197c062f2396ae5",
+          "bytes": 2945,
+          "decodedBytes": 26321,
+          "recordCount": 77,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_12_92",
+          "region": "g2_12_92",
+          "bounds": [
+            92,
+            12,
+            94,
+            14
+          ],
+          "dataBounds": [
+            92.7752522,
+            12.1660127,
+            92.8415,
+            12.5162504
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_12_92.json.gz",
+          "sha256": "4efd6284065dcc4ee6307eaf62d8ca1d6361c49f6752af6c2444fc355ed8f6c9",
+          "bytes": 277,
+          "decodedBytes": 674,
+          "recordCount": 2,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_14_72",
+          "region": "g2_14_72",
+          "bounds": [
+            72,
+            14,
+            74,
+            16
+          ],
+          "dataBounds": [
+            73.614593,
+            15.144812,
+            73.9786715,
+            15.8566707
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_14_72.json.gz",
+          "sha256": "7edb5368d8f2aa22801de413de9ec2375d8a81913ecdd79839fb149cbad900b1",
+          "bytes": 1941,
+          "decodedBytes": 17749,
+          "recordCount": 52,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_14_74",
+          "region": "g2_14_74",
+          "bounds": [
+            74,
+            14,
+            76,
+            16
+          ],
+          "dataBounds": [
+            74.0327796,
+            14.1882792,
+            75.9260931,
+            15.7372922
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_14_74.json.gz",
+          "sha256": "bc7bb9206dbe82b812cfc30c82034fabf9bbfc72cd0d55626ea8c863d174feec",
+          "bytes": 1006,
+          "decodedBytes": 7147,
+          "recordCount": 21,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_14_76",
+          "region": "g2_14_76",
+          "bounds": [
+            76,
+            14,
+            78,
+            16
+          ],
+          "dataBounds": [
+            76.1736256,
+            14.0927618,
+            77.7132254,
+            15.9430185
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_14_76.json.gz",
+          "sha256": "6f12cb76773afbcac32e54950172753d329f25669a55fecb2915d70eb57d3c28",
+          "bytes": 995,
+          "decodedBytes": 7452,
+          "recordCount": 22,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_14_78",
+          "region": "g2_14_78",
+          "bounds": [
+            78,
+            14,
+            80,
+            16
+          ],
+          "dataBounds": [
+            78.0086145,
+            14.0568623,
+            79.94225,
+            15.9066821
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_14_78.json.gz",
+          "sha256": "fd6e3abb327df248f6e231d3bd717a9cd254b29e133119de8b8a01e26d2b3be2",
+          "bytes": 623,
+          "decodedBytes": 3698,
+          "recordCount": 11,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_14_80",
+          "region": "g2_14_80",
+          "bounds": [
+            80,
+            14,
+            82,
+            16
+          ],
+          "dataBounds": [
+            80.0355709,
+            15.1084202,
+            80.1670244,
+            15.8158375
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_14_80.json.gz",
+          "sha256": "79582918c3b914841db4890b882d72389dc7e90de319fb3c5bbf981246f84f38",
+          "bytes": 389,
+          "decodedBytes": 1695,
+          "recordCount": 5,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_16_72",
+          "region": "g2_16_72",
+          "bounds": [
+            72,
+            16,
+            74,
+            18
+          ],
+          "dataBounds": [
+            73.2721956,
+            16.0487419,
+            73.6802866,
+            17.0022465
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_16_72.json.gz",
+          "sha256": "4e7036c69be3a07fae2786e83816b1489a53ceed22a3b99718657fad014f22e4",
+          "bytes": 530,
+          "decodedBytes": 3721,
+          "recordCount": 11,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_16_74",
+          "region": "g2_16_74",
+          "bounds": [
+            74,
+            16,
+            76,
+            18
+          ],
+          "dataBounds": [
+            74.5678997,
+            16.0949689,
+            75.9746828,
+            17.5619483
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_16_74.json.gz",
+          "sha256": "360cf6c4d850d5480a0cd3cba837daf6075e05060522c8ad48e8a9bd415912f0",
+          "bytes": 550,
+          "decodedBytes": 3056,
+          "recordCount": 9,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_16_76",
+          "region": "g2_16_76",
+          "bounds": [
+            76,
+            16,
+            78,
+            18
+          ],
+          "dataBounds": [
+            76.0652892,
+            16.0496375,
+            77.9943997,
+            17.6121801
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_16_76.json.gz",
+          "sha256": "feb07a855024168e962f1296d0936a9f30f1d89ac382bae14592e190f692e918",
+          "bytes": 826,
+          "decodedBytes": 5431,
+          "recordCount": 16,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_16_78",
+          "region": "g2_16_78",
+          "bounds": [
+            78,
+            16,
+            80,
+            18
+          ],
+          "dataBounds": [
+            78.0341035,
+            16.3424961,
+            79.9954273,
+            17.9885084
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_16_78.json.gz",
+          "sha256": "243b2b1670f64e996c9f6be46739ff00877eaf59fdd5e3340bf16dd0a54c5117",
+          "bytes": 3919,
+          "decodedBytes": 37534,
+          "recordCount": 111,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_16_80",
+          "region": "g2_16_80",
+          "bounds": [
+            80,
+            16,
+            82,
+            18
+          ],
+          "dataBounds": [
+            80.0039168,
+            16.0476789,
+            81.9735142,
+            17.9852259
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_16_80.json.gz",
+          "sha256": "6102831a38ff7b12d28114660c3b4d4079336507650c53a8188b98817ff9fc3d",
+          "bytes": 6070,
+          "decodedBytes": 63742,
+          "recordCount": 188,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_16_82",
+          "region": "g2_16_82",
+          "bounds": [
+            82,
+            16,
+            84,
+            18
+          ],
+          "dataBounds": [
+            82.0252882,
+            16.9689134,
+            83.4521216,
+            17.9946801
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_16_82.json.gz",
+          "sha256": "c3e7acac1ca7ec3879844697f32731b2c7b3e8f7ca458e5c65d29a1be24478b8",
+          "bytes": 3901,
+          "decodedBytes": 42062,
+          "recordCount": 124,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_18_72",
+          "region": "g2_18_72",
+          "bounds": [
+            72,
+            18,
+            74,
+            20
+          ],
+          "dataBounds": [
+            72.7762727,
+            18.1258569,
+            73.9477349,
+            19.6876741
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_18_72.json.gz",
+          "sha256": "66dc689d3578d14c3ea95bb7f1504a43ba5867e1a637af8b97bc9e29f7773dc6",
+          "bytes": 3493,
+          "decodedBytes": 30837,
+          "recordCount": 91,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_18_74",
+          "region": "g2_18_74",
+          "bounds": [
+            74,
+            18,
+            76,
+            20
+          ],
+          "dataBounds": [
+            74.0135351,
+            18.122033,
+            75.6508066,
+            19.746371
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_18_74.json.gz",
+          "sha256": "bed18630f4c324b8b6e6726f17301f7a8ccf74de943583df1b67dedbaac85623",
+          "bytes": 983,
+          "decodedBytes": 8409,
+          "recordCount": 25,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_18_76",
+          "region": "g2_18_76",
+          "bounds": [
+            76,
+            18,
+            78,
+            20
+          ],
+          "dataBounds": [
+            76.5459621,
+            18.000402,
+            77.9379354,
+            19.8881188
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_18_76.json.gz",
+          "sha256": "fcd7f1af36fe1a7765a546d1469882912622a98bd7e40c9dc76f346160f08c03",
+          "bytes": 900,
+          "decodedBytes": 6114,
+          "recordCount": 18,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_18_78",
+          "region": "g2_18_78",
+          "bounds": [
+            78,
+            18,
+            80,
+            20
+          ],
+          "dataBounds": [
+            78.0121629,
+            18.0101365,
+            79.8923023,
+            19.9723695
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_18_78.json.gz",
+          "sha256": "6a83ea39a0cd7efe2bcaefb09db19f0b280222603706f17014a6c205649a5cea",
+          "bytes": 1456,
+          "decodedBytes": 12120,
+          "recordCount": 36,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_18_80",
+          "region": "g2_18_80",
+          "bounds": [
+            80,
+            18,
+            82,
+            20
+          ],
+          "dataBounds": [
+            80.0019075,
+            18.0165359,
+            81.8614403,
+            19.9753302
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_18_80.json.gz",
+          "sha256": "16727f23739554cfe76461c66f95bd715db7fa6245367f1da1aff6f47916bf3b",
+          "bytes": 1863,
+          "decodedBytes": 17621,
+          "recordCount": 51,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_18_82",
+          "region": "g2_18_82",
+          "bounds": [
+            82,
+            18,
+            84,
+            20
+          ],
+          "dataBounds": [
+            82.0032862,
+            18.0012986,
+            83.7773775,
+            19.9878041
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_18_82.json.gz",
+          "sha256": "99d4a5794eef7a39c5c20c0323150bde822ab5c56dd8772859c7035020faee4c",
+          "bytes": 3280,
+          "decodedBytes": 35460,
+          "recordCount": 104,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_18_84",
+          "region": "g2_18_84",
+          "bounds": [
+            84,
+            18,
+            86,
+            20
+          ],
+          "dataBounds": [
+            84.1343081,
+            18.5015386,
+            85.0886063,
+            19.6049485
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_18_84.json.gz",
+          "sha256": "e5383e87ae24f3e97bf024a64c226a9eb3572d9d56548d8fb2b7de8ebcb59928",
+          "bytes": 767,
+          "decodedBytes": 6756,
+          "recordCount": 20,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_20_70",
+          "region": "g2_20_70",
+          "bounds": [
+            70,
+            20,
+            72,
+            22
+          ],
+          "dataBounds": [
+            70.3599992,
+            20.7143171,
+            70.9859091,
+            20.9128605
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_20_70.json.gz",
+          "sha256": "2705fbcfa7daeb0ecb6fbf57e1df8868ff1a28fdf67a9997ee1fdeb2412f897a",
+          "bytes": 329,
+          "decodedBytes": 1360,
+          "recordCount": 4,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_20_72",
+          "region": "g2_20_72",
+          "bounds": [
+            72,
+            20,
+            74,
+            22
+          ],
+          "dataBounds": [
+            72.7370513,
+            20.0848287,
+            73.3902723,
+            21.7918532
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_20_72.json.gz",
+          "sha256": "cd636b685c9175cb6bf8a0ced813d5b180f6cddc01f08c6ebcb7b42d5729dfdf",
+          "bytes": 596,
+          "decodedBytes": 2408,
+          "recordCount": 7,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_20_74",
+          "region": "g2_20_74",
+          "bounds": [
+            74,
+            20,
+            76,
+            22
+          ],
+          "dataBounds": [
+            75.2403312,
+            20.5673733,
+            75.9811969,
+            21.9678579
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_20_74.json.gz",
+          "sha256": "1c43997504d32a64d11989b3634988d1c66c6dca597052bd84771d1edb6171d3",
+          "bytes": 433,
+          "decodedBytes": 2349,
+          "recordCount": 7,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_20_76",
+          "region": "g2_20_76",
+          "bounds": [
+            76,
+            20,
+            78,
+            22
+          ],
+          "dataBounds": [
+            76.0342758,
+            20.1210262,
+            77.3580545,
+            21.9037321
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_20_76.json.gz",
+          "sha256": "04909416753f4896f85d4ecea195a591c8d743f39532b8405cb2adb4c20e3c0d",
+          "bytes": 628,
+          "decodedBytes": 3359,
+          "recordCount": 10,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_20_78",
+          "region": "g2_20_78",
+          "bounds": [
+            78,
+            20,
+            80,
+            22
+          ],
+          "dataBounds": [
+            78.1323409,
+            20.0587705,
+            79.9653733,
+            21.944964
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_20_78.json.gz",
+          "sha256": "c530bb31c3ad6d4c6bf7856cf42f82b5b0c1e5e69ce86b26ddd2b2890e2229be",
+          "bytes": 1228,
+          "decodedBytes": 7824,
+          "recordCount": 23,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_20_80",
+          "region": "g2_20_80",
+          "bounds": [
+            80,
+            20,
+            82,
+            22
+          ],
+          "dataBounds": [
+            80.3166997,
+            20.0379834,
+            81.6396641,
+            21.3113318
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_20_80.json.gz",
+          "sha256": "efcfc6ac03bd44b047e93208eb3ed72a4eec0ba16b54a5b3a4e7d26d691d92ef",
+          "bytes": 907,
+          "decodedBytes": 6204,
+          "recordCount": 18,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_20_82",
+          "region": "g2_20_82",
+          "bounds": [
+            82,
+            20,
+            84,
+            22
+          ],
+          "dataBounds": [
+            82.2766247,
+            20.0982494,
+            83.9901253,
+            21.8531692
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_20_82.json.gz",
+          "sha256": "9445c3dabe20dad5b43d86511c2003af7ce96663a7bc2daa9e93da48b0a80569",
+          "bytes": 1712,
+          "decodedBytes": 15736,
+          "recordCount": 47,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_20_84",
+          "region": "g2_20_84",
+          "bounds": [
+            84,
+            20,
+            86,
+            22
+          ],
+          "dataBounds": [
+            84.3888232,
+            20.1427017,
+            85.819273,
+            21.9831002
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_20_84.json.gz",
+          "sha256": "24cc253879e944ade0ba1a9771a893634e3e1911cfc1ea5827dfe7ddbadae0ab",
+          "bytes": 605,
+          "decodedBytes": 3363,
+          "recordCount": 10,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_20_86",
+          "region": "g2_20_86",
+          "bounds": [
+            86,
+            20,
+            88,
+            22
+          ],
+          "dataBounds": [
+            86.0840756,
+            20.8230959,
+            86.0840756,
+            20.8230959
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_20_86.json.gz",
+          "sha256": "bfaec12a73e792f19f101e5849e731dfd0f34047589b1b65a3197821cd5cc823",
+          "bytes": 237,
+          "decodedBytes": 337,
+          "recordCount": 1,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_20_88",
+          "region": "g2_20_88",
+          "bounds": [
+            88,
+            20,
+            90,
+            22
+          ],
+          "dataBounds": [
+            88.0460443,
+            21.6585338,
+            88.3330762,
+            21.9233843
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_20_88.json.gz",
+          "sha256": "5d5c67c6bff961932bdf7d0347b971e907fc97c259bd7f0530ecf3f465b873e8",
+          "bytes": 425,
+          "decodedBytes": 2023,
+          "recordCount": 6,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_22_68",
+          "region": "g2_22_68",
+          "bounds": [
+            68,
+            22,
+            70,
+            24
+          ],
+          "dataBounds": [
+            68.9539367,
+            22.0865773,
+            69.5028054,
+            23.1949097
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_22_68.json.gz",
+          "sha256": "840a7d6573c8e4f2387c31abfce15d12fec2df9f56a4e023cd7d016dce6ff43a",
+          "bytes": 960,
+          "decodedBytes": 7768,
+          "recordCount": 23,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_22_70",
+          "region": "g2_22_70",
+          "bounds": [
+            70,
+            22,
+            72,
+            24
+          ],
+          "dataBounds": [
+            71.3513552,
+            22.6352801,
+            71.3513552,
+            22.6352801
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_22_70.json.gz",
+          "sha256": "0ccf1ddc069b2698e5048ce7b3445df1c066f224494258a18565d3fa29798fbc",
+          "bytes": 241,
+          "decodedBytes": 336,
+          "recordCount": 1,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_22_72",
+          "region": "g2_22_72",
+          "bounds": [
+            72,
+            22,
+            74,
+            24
+          ],
+          "dataBounds": [
+            72.5251708,
+            22.7247377,
+            73.9140562,
+            23.8256298
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_22_72.json.gz",
+          "sha256": "645d4e60c25d33978a8ae9158c4f1ae7301236112e4b1fdd5bebdb519be4babc",
+          "bytes": 582,
+          "decodedBytes": 3044,
+          "recordCount": 9,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_22_74",
+          "region": "g2_22_74",
+          "bounds": [
+            74,
+            22,
+            76,
+            24
+          ],
+          "dataBounds": [
+            74.926798,
+            22.5224903,
+            75.4332645,
+            23.4609187
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_22_74.json.gz",
+          "sha256": "b97faf95e0aabe629ac9a40b8852410021d849bc4040efe5357c077c1b71d8f9",
+          "bytes": 327,
+          "decodedBytes": 1025,
+          "recordCount": 3,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_22_76",
+          "region": "g2_22_76",
+          "bounds": [
+            76,
+            22,
+            78,
+            24
+          ],
+          "dataBounds": [
+            76.274651,
+            22.181334,
+            77.9897025,
+            23.6412538
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_22_76.json.gz",
+          "sha256": "f02fddde5bd0bfa6a773d6e7fc6d21ea9c037a3f0c8261ed9cdc3d0bdc3ec331",
+          "bytes": 450,
+          "decodedBytes": 2032,
+          "recordCount": 6,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_22_78",
+          "region": "g2_22_78",
+          "bounds": [
+            78,
+            22,
+            80,
+            24
+          ],
+          "dataBounds": [
+            78.1343217,
+            22.287612,
+            79.9367897,
+            23.9512184
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_22_78.json.gz",
+          "sha256": "121643ce08c463959d33346f8fe91d4e534c5186160a8e4ed43fa0852a06cd07",
+          "bytes": 783,
+          "decodedBytes": 4412,
+          "recordCount": 13,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_22_80",
+          "region": "g2_22_80",
+          "bounds": [
+            80,
+            22,
+            82,
+            24
+          ],
+          "dataBounds": [
+            80.1105866,
+            22.4281814,
+            81.1864382,
+            23.4683927
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_22_80.json.gz",
+          "sha256": "6b5141c6de426e38a90e0b4c2a4dd1f094a40f18855906cf1539a6e28cc15ef9",
+          "bytes": 342,
+          "decodedBytes": 1026,
+          "recordCount": 3,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_22_82",
+          "region": "g2_22_82",
+          "bounds": [
+            82,
+            22,
+            84,
+            24
+          ],
+          "dataBounds": [
+            82.1858044,
+            22.0216667,
+            83.3491248,
+            23.9967317
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_22_82.json.gz",
+          "sha256": "9df229e4fae721769221ed312de60bab2f0e62da72f6583cacec8667d52c480f",
+          "bytes": 702,
+          "decodedBytes": 4729,
+          "recordCount": 14,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_22_84",
+          "region": "g2_22_84",
+          "bounds": [
+            84,
+            22,
+            86,
+            24
+          ],
+          "dataBounds": [
+            84.1657341,
+            22.1245484,
+            85.9048623,
+            23.9924069
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_22_84.json.gz",
+          "sha256": "d5d775143731d01cbb2c4c5abc48d627a5bd868bec13f7442243d87c4d886fd2",
+          "bytes": 1318,
+          "decodedBytes": 10082,
+          "recordCount": 30,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_22_86",
+          "region": "g2_22_86",
+          "bounds": [
+            86,
+            22,
+            88,
+            24
+          ],
+          "dataBounds": [
+            86.1133075,
+            22.1729555,
+            87.9656998,
+            23.9744975
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_22_86.json.gz",
+          "sha256": "10fd38765862635a371b3b7007618fc838fca76ba48767c0b7e788c2685c081e",
+          "bytes": 1781,
+          "decodedBytes": 14560,
+          "recordCount": 43,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_22_88",
+          "region": "g2_22_88",
+          "bounds": [
+            88,
+            22,
+            90,
+            24
+          ],
+          "dataBounds": [
+            88.3261799,
+            22.1619868,
+            88.8713291,
+            23.7243694
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_22_88.json.gz",
+          "sha256": "688a29504d419e629a33514c8c33c754863a39dffb1c700869d9431e1cbe5b67",
+          "bytes": 1483,
+          "decodedBytes": 10581,
+          "recordCount": 31,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_22_90",
+          "region": "g2_22_90",
+          "bounds": [
+            90,
+            22,
+            92,
+            24
+          ],
+          "dataBounds": [
+            91.2716279,
+            23.0823597,
+            91.4851284,
+            23.8716468
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_22_90.json.gz",
+          "sha256": "1e263a2227c407eae63e8ac2b6c82a1b12265e836c3761dd16b11d362d67cc30",
+          "bytes": 526,
+          "decodedBytes": 2703,
+          "recordCount": 8,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_22_92",
+          "region": "g2_22_92",
+          "bounds": [
+            92,
+            22,
+            94,
+            24
+          ],
+          "dataBounds": [
+            92.4925857,
+            23.0821043,
+            93.3876206,
+            23.9135657
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_22_92.json.gz",
+          "sha256": "1bb600b90e549aae8a73c34d50a1bfa744253df4b8f9b7d245b7a2142ba81b53",
+          "bytes": 703,
+          "decodedBytes": 5968,
+          "recordCount": 17,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_24_72",
+          "region": "g2_24_72",
+          "bounds": [
+            72,
+            24,
+            74,
+            26
+          ],
+          "dataBounds": [
+            73.0807757,
+            24.5717012,
+            73.9164628,
+            25.1891803
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_24_72.json.gz",
+          "sha256": "2d8f004e1af9b0d54e45e357a0b1b0bad10d0246cad72147f2327476c4b09b89",
+          "bytes": 545,
+          "decodedBytes": 2687,
+          "recordCount": 8,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_24_74",
+          "region": "g2_24_74",
+          "bounds": [
+            74,
+            24,
+            76,
+            26
+          ],
+          "dataBounds": [
+            74.342045,
+            24.3812355,
+            75.8312066,
+            25.5404793
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_24_74.json.gz",
+          "sha256": "a97b4603be39fb19b373844906bd4bf48e1347d6fddb5f9bf79fadfe00cdf1c9",
+          "bytes": 656,
+          "decodedBytes": 3376,
+          "recordCount": 10,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_24_76",
+          "region": "g2_24_76",
+          "bounds": [
+            76,
+            24,
+            78,
+            26
+          ],
+          "dataBounds": [
+            76.2148554,
+            24.4303323,
+            77.7764996,
+            25.904812
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_24_76.json.gz",
+          "sha256": "a8c80dfcd7fabfd2a90333bc8b3529dbc71b7c21a9b8b74e4962ca4f941b503b",
+          "bytes": 379,
+          "decodedBytes": 1679,
+          "recordCount": 5,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_24_78",
+          "region": "g2_24_78",
+          "bounds": [
+            78,
+            24,
+            80,
+            26
+          ],
+          "dataBounds": [
+            78.1419558,
+            24.6325873,
+            79.4952971,
+            25.7229561
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_24_78.json.gz",
+          "sha256": "3839ae07d693bad7e320d54dbf7e4c7792b3ff17349ec6139936cd16be4466f9",
+          "bytes": 405,
+          "decodedBytes": 1358,
+          "recordCount": 4,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_24_80",
+          "region": "g2_24_80",
+          "bounds": [
+            80,
+            24,
+            82,
+            26
+          ],
+          "dataBounds": [
+            80.4558885,
+            24.1076263,
+            81.9675612,
+            25.610391
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_24_80.json.gz",
+          "sha256": "6b1fd0c01c29d0b2f91fe7a8d0707d6c4abf56f13f76d72440ca301af94c2b77",
+          "bytes": 1472,
+          "decodedBytes": 13381,
+          "recordCount": 40,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_24_82",
+          "region": "g2_24_82",
+          "bounds": [
+            82,
+            24,
+            84,
+            26
+          ],
+          "dataBounds": [
+            82.0842701,
+            24.0042861,
+            83.7602269,
+            25.9942994
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_24_82.json.gz",
+          "sha256": "ebeb77672d2bad1d321dcfd6effd2832ee3da950694af801e8d146a3c4932489",
+          "bytes": 3372,
+          "decodedBytes": 33252,
+          "recordCount": 99,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_24_84",
+          "region": "g2_24_84",
+          "bounds": [
+            84,
+            24,
+            86,
+            26
+          ],
+          "dataBounds": [
+            84.0051653,
+            24.0142107,
+            85.8885196,
+            25.8946763
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_24_84.json.gz",
+          "sha256": "4915b5c42c7a3392086cdf716c330acfae84f1df97bc08b32631ce453d833bd1",
+          "bytes": 3161,
+          "decodedBytes": 30554,
+          "recordCount": 91,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_24_86",
+          "region": "g2_24_86",
+          "bounds": [
+            86,
+            24,
+            88,
+            26
+          ],
+          "dataBounds": [
+            86.0480298,
+            24.177662,
+            87.8532404,
+            25.9149631
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_24_86.json.gz",
+          "sha256": "da326a7d179d05bc7187a5c329aa18d470d182d6fa1733a7ee3561178c257933",
+          "bytes": 1533,
+          "decodedBytes": 12459,
+          "recordCount": 37,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_24_88",
+          "region": "g2_24_88",
+          "bounds": [
+            88,
+            24,
+            90,
+            26
+          ],
+          "dataBounds": [
+            88.1360385,
+            24.0905952,
+            88.5787645,
+            25.2649314
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_24_88.json.gz",
+          "sha256": "68f6157cf995435abc7202970ac1e4ef4ae541ccd6e0ccdad244afa4331eefef",
+          "bytes": 522,
+          "decodedBytes": 1743,
+          "recordCount": 5,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_24_90",
+          "region": "g2_24_90",
+          "bounds": [
+            90,
+            24,
+            92,
+            26
+          ],
+          "dataBounds": [
+            91.5755524,
+            24.0777272,
+            91.9762865,
+            25.549842
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_24_90.json.gz",
+          "sha256": "80cdbb4cf35a068e04411a49581c34ff5d43e35756f75bdb2ab006a52f106eca",
+          "bytes": 442,
+          "decodedBytes": 2024,
+          "recordCount": 6,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_24_92",
+          "region": "g2_24_92",
+          "bounds": [
+            92,
+            24,
+            94,
+            26
+          ],
+          "dataBounds": [
+            92.2954009,
+            24.3845723,
+            93.9634118,
+            25.9031906
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_24_92.json.gz",
+          "sha256": "f7d676fa63815d91d560f249763df9f21cdb367133e6ce411abe9d70c4a07823",
+          "bytes": 955,
+          "decodedBytes": 6463,
+          "recordCount": 19,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_24_94",
+          "region": "g2_24_94",
+          "bounds": [
+            94,
+            24,
+            96,
+            26
+          ],
+          "dataBounds": [
+            94.0185618,
+            25.0983881,
+            94.360564,
+            25.6752937
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_24_94.json.gz",
+          "sha256": "20b62a0b53bda401bf93fcd8b5ae3641a43c7d186c2f4cfab050d4e323a42d55",
+          "bytes": 436,
+          "decodedBytes": 1687,
+          "recordCount": 5,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_26_70",
+          "region": "g2_26_70",
+          "bounds": [
+            70,
+            26,
+            72,
+            28
+          ],
+          "dataBounds": [
+            70.4242965,
+            26.8689065,
+            71.6710701,
+            27.4717118
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_26_70.json.gz",
+          "sha256": "407070b8608169221f47adac24b7ad445edc7a1073aa03a745735fe537cb0e2a",
+          "bytes": 769,
+          "decodedBytes": 6070,
+          "recordCount": 18,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_26_72",
+          "region": "g2_26_72",
+          "bounds": [
+            72,
+            26,
+            74,
+            28
+          ],
+          "dataBounds": [
+            72.3244814,
+            26.2755371,
+            73.6858812,
+            27.1657741
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_26_72.json.gz",
+          "sha256": "8543abb007933c0d897d9b87adbc3b3f09e66bd8b17d12346d6c2c78b68238da",
+          "bytes": 488,
+          "decodedBytes": 2357,
+          "recordCount": 7,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_26_74",
+          "region": "g2_26_74",
+          "bounds": [
+            74,
+            26,
+            76,
+            28
+          ],
+          "dataBounds": [
+            74.5509959,
+            26.061646,
+            75.8250402,
+            27.7415671
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_26_74.json.gz",
+          "sha256": "f95724ad8275eb720fcaba5919fc3fda64d457df9f31494163ec2aa01a42e88a",
+          "bytes": 945,
+          "decodedBytes": 7761,
+          "recordCount": 23,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_26_76",
+          "region": "g2_26_76",
+          "bounds": [
+            76,
+            26,
+            78,
+            28
+          ],
+          "dataBounds": [
+            76.2484497,
+            26.5321549,
+            77.9574786,
+            27.9874062
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_26_76.json.gz",
+          "sha256": "1eaea68b37e217d0c5559ea6fb888eaa17a7a091653ee1a7cf9b43c801a8460d",
+          "bytes": 708,
+          "decodedBytes": 4399,
+          "recordCount": 13,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_26_78",
+          "region": "g2_26_78",
+          "bounds": [
+            78,
+            26,
+            80,
+            28
+          ],
+          "dataBounds": [
+            78.0115898,
+            26.1978747,
+            78.8179806,
+            27.9046335
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_26_78.json.gz",
+          "sha256": "a657cf96d5fb668a58fdd855f230437159fe4deb791aae92943444a429ad6699",
+          "bytes": 1088,
+          "decodedBytes": 8424,
+          "recordCount": 25,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_26_80",
+          "region": "g2_26_80",
+          "bounds": [
+            80,
+            26,
+            82,
+            28
+          ],
+          "dataBounds": [
+            80.1904029,
+            26.4768865,
+            81.7920902,
+            27.9414369
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_26_80.json.gz",
+          "sha256": "38f9c8f51407e79a17d2f67dba5d600add1f093ea7f70ca8c25890093e1cb18a",
+          "bytes": 951,
+          "decodedBytes": 7052,
+          "recordCount": 21,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_26_82",
+          "region": "g2_26_82",
+          "bounds": [
+            82,
+            26,
+            84,
+            28
+          ],
+          "dataBounds": [
+            82.0672547,
+            26.0544134,
+            83.9991779,
+            27.3556358
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_26_82.json.gz",
+          "sha256": "a5f3a285ba2011ed7c498060ba7b160a5323b1f0fe6b54ac923c4b4eb4bea1c4",
+          "bytes": 2147,
+          "decodedBytes": 20437,
+          "recordCount": 61,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_26_84",
+          "region": "g2_26_84",
+          "bounds": [
+            84,
+            26,
+            86,
+            28
+          ],
+          "dataBounds": [
+            84.0038465,
+            26.1081035,
+            85.9935948,
+            27.2503804
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_26_84.json.gz",
+          "sha256": "60baa6b05195d14824c2d27c47ff53cb51c562d720d01bd238b4fa6c39c05594",
+          "bytes": 1718,
+          "decodedBytes": 14816,
+          "recordCount": 44,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_26_86",
+          "region": "g2_26_86",
+          "bounds": [
+            86,
+            26,
+            88,
+            28
+          ],
+          "dataBounds": [
+            86.0755731,
+            26.0723887,
+            87.9923681,
+            26.3959025
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_26_86.json.gz",
+          "sha256": "fa3bad0495ad65092a94cd06a809ac3ffa885b78b2f5f45be89c2e0a2dde58bc",
+          "bytes": 590,
+          "decodedBytes": 3059,
+          "recordCount": 9,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_26_88",
+          "region": "g2_26_88",
+          "bounds": [
+            88,
+            26,
+            90,
+            28
+          ],
+          "dataBounds": [
+            88.0184603,
+            26.1405508,
+            89.994456,
+            27.6405208
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_26_88.json.gz",
+          "sha256": "6978574821be02bc2483f59b99db5c96e5e294b4eca6d200c367ac81abf2db1e",
+          "bytes": 3933,
+          "decodedBytes": 57499,
+          "recordCount": 167,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_26_90",
+          "region": "g2_26_90",
+          "bounds": [
+            90,
+            26,
+            92,
+            28
+          ],
+          "dataBounds": [
+            90.0256283,
+            26.1835302,
+            91.7810029,
+            26.5901945
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_26_90.json.gz",
+          "sha256": "9bebe42fe12595a59b6d2397dac9466fbbed0cc82b78e7a2537d3a272dee5903",
+          "bytes": 1229,
+          "decodedBytes": 11147,
+          "recordCount": 33,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_26_92",
+          "region": "g2_26_92",
+          "bounds": [
+            92,
+            26,
+            94,
+            28
+          ],
+          "dataBounds": [
+            92.1042309,
+            26.5786614,
+            93.2594534,
+            27.1011476
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_26_92.json.gz",
+          "sha256": "96e3232b8550134207ea87d2fb71e8af6f5d15da661a8498dd4cb4eec50be381",
+          "bytes": 313,
+          "decodedBytes": 1008,
+          "recordCount": 3,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_26_94",
+          "region": "g2_26_94",
+          "bounds": [
+            94,
+            26,
+            96,
+            28
+          ],
+          "dataBounds": [
+            94.1829647,
+            26.2918335,
+            95.0136977,
+            27.4777155
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_26_94.json.gz",
+          "sha256": "84c79e3e4cb3bad6c9b28b62cac9cf6e9736cc0ad371ed3c69f711fea3befd8b",
+          "bytes": 548,
+          "decodedBytes": 2371,
+          "recordCount": 7,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_28_70",
+          "region": "g2_28_70",
+          "bounds": [
+            70,
+            28,
+            72,
+            30
+          ],
+          "dataBounds": [
+            71.555441,
+            28.2110359,
+            71.555441,
+            28.2110359
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_28_70.json.gz",
+          "sha256": "bdb4e6188c572cebdebb9856cfc88cafa825cbbceaede634bf85f3e6f23ea624",
+          "bytes": 235,
+          "decodedBytes": 336,
+          "recordCount": 1,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_28_72",
+          "region": "g2_28_72",
+          "bounds": [
+            72,
+            28,
+            74,
+            30
+          ],
+          "dataBounds": [
+            73.9150265,
+            28.6439485,
+            73.9150265,
+            28.6439485
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_28_72.json.gz",
+          "sha256": "ae911466b08f32559f6a53a36cd1b711d8a1f205db34afe0d4ba5802291b8e4c",
+          "bytes": 238,
+          "decodedBytes": 339,
+          "recordCount": 1,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_28_74",
+          "region": "g2_28_74",
+          "bounds": [
+            74,
+            28,
+            76,
+            30
+          ],
+          "dataBounds": [
+            74.9247626,
+            28.114694,
+            75.8192271,
+            29.9286112
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_28_74.json.gz",
+          "sha256": "a31c3700a127f2fd474754bd154bbcd459e8563563e8bef4cc26577de0cea4db",
+          "bytes": 636,
+          "decodedBytes": 3031,
+          "recordCount": 9,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_28_76",
+          "region": "g2_28_76",
+          "bounds": [
+            76,
+            28,
+            78,
+            30
+          ],
+          "dataBounds": [
+            76.299053,
+            28.0271527,
+            77.9711548,
+            29.2639935
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_28_76.json.gz",
+          "sha256": "135e5a00cf2026391ce46a4a15c46666aa3d50795739edb6d2080d306c8d5060",
+          "bytes": 5891,
+          "decodedBytes": 62603,
+          "recordCount": 186,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_28_78",
+          "region": "g2_28_78",
+          "bounds": [
+            78,
+            28,
+            80,
+            30
+          ],
+          "dataBounds": [
+            78.02137,
+            28.075652,
+            79.6322947,
+            29.4491866
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_28_78.json.gz",
+          "sha256": "f8c1b0e88130b70012c168382606349d2ec7ba7cde7ce88815e98f7494121ec2",
+          "bytes": 7810,
+          "decodedBytes": 132058,
+          "recordCount": 398,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_28_80",
+          "region": "g2_28_80",
+          "bounds": [
+            80,
+            28,
+            82,
+            30
+          ],
+          "dataBounds": [
+            80.0988418,
+            29.0643877,
+            80.3894811,
+            29.8215966
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_28_80.json.gz",
+          "sha256": "3959a7720a1571387d88cecc7c90bff528dce993869342fe49d08435b3f84d0b",
+          "bytes": 388,
+          "decodedBytes": 1366,
+          "recordCount": 4,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_28_88",
+          "region": "g2_28_88",
+          "bounds": [
+            88,
+            28,
+            90,
+            30
+          ],
+          "dataBounds": [
+            88.6388111,
+            28.1398478,
+            88.6388111,
+            28.1398478
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_28_88.json.gz",
+          "sha256": "fd17f94659cfd2323250afbbf49d39dbeaacbd217ded61fc540bc9c8d84da2d8",
+          "bytes": 237,
+          "decodedBytes": 337,
+          "recordCount": 1,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_28_94",
+          "region": "g2_28_94",
+          "bounds": [
+            94,
+            28,
+            96,
+            30
+          ],
+          "dataBounds": [
+            94.6836695,
+            28.4212883,
+            94.6836695,
+            28.4212883
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_28_94.json.gz",
+          "sha256": "91e1f783f21af2e2bb72a52632c977b8a7ac423c4cbd73b910bde26a4d1d1046",
+          "bytes": 238,
+          "decodedBytes": 337,
+          "recordCount": 1,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_30_74",
+          "region": "g2_30_74",
+          "bounds": [
+            74,
+            30,
+            76,
+            32
+          ],
+          "dataBounds": [
+            74.0026878,
+            30.0841791,
+            75.9912518,
+            31.981981
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_30_74.json.gz",
+          "sha256": "40691eabf94178e951fe7e6c5e6031a1a35288d483b793c79258510cee6deb69",
+          "bytes": 2373,
+          "decodedBytes": 17494,
+          "recordCount": 51,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_30_76",
+          "region": "g2_30_76",
+          "bounds": [
+            76,
+            30,
+            78,
+            32
+          ],
+          "dataBounds": [
+            76.0382757,
+            30.0814349,
+            77.7766276,
+            31.9742466
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_30_76.json.gz",
+          "sha256": "a54fb7ba7e1d8f10681ec221ba85e01be239e5ca84870018890ca4ea7bfe58e5",
+          "bytes": 2091,
+          "decodedBytes": 17523,
+          "recordCount": 52,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_30_78",
+          "region": "g2_30_78",
+          "bounds": [
+            78,
+            30,
+            80,
+            32
+          ],
+          "dataBounds": [
+            78.0999789,
+            30.0393312,
+            79.6120593,
+            31.1015458
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_30_78.json.gz",
+          "sha256": "63cdff105e7e33b850f41700214f68a39d7a7cacd00c601e79e738b74e1f6422",
+          "bytes": 668,
+          "decodedBytes": 3677,
+          "recordCount": 11,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_30_80",
+          "region": "g2_30_80",
+          "bounds": [
+            80,
+            30,
+            82,
+            32
+          ],
+          "dataBounds": [
+            80.8843866,
+            30.1500546,
+            80.8843866,
+            30.1500546
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_30_80.json.gz",
+          "sha256": "65bb63ad4dc6b754cca14c340df7ef5afb8dacc29a1c4a6ff618a7f20b81ac55",
+          "bytes": 236,
+          "decodedBytes": 337,
+          "recordCount": 1,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_32_74",
+          "region": "g2_32_74",
+          "bounds": [
+            74,
+            32,
+            76,
+            34
+          ],
+          "dataBounds": [
+            74.1807818,
+            32.0138597,
+            75.985577,
+            33.7825761
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_32_74.json.gz",
+          "sha256": "4b515146a86af224a0e81a6fa2b6035031034258bb35593ea9c2d20c3395d6f2",
+          "bytes": 1144,
+          "decodedBytes": 7666,
+          "recordCount": 22,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_32_76",
+          "region": "g2_32_76",
+          "bounds": [
+            76,
+            32,
+            78,
+            34
+          ],
+          "dataBounds": [
+            76.3066702,
+            32.0252124,
+            77.2260472,
+            33.9065341
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_32_76.json.gz",
+          "sha256": "62ff643062acbb40a03cfc8f215a1148868c44fec982dad8afb7b20aa556c2e2",
+          "bytes": 1434,
+          "decodedBytes": 11138,
+          "recordCount": 33,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_32_78",
+          "region": "g2_32_78",
+          "bounds": [
+            78,
+            32,
+            80,
+            34
+          ],
+          "dataBounds": [
+            78.4161562,
+            32.6897351,
+            79.4590205,
+            33.9650433
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_32_78.json.gz",
+          "sha256": "ffd69052598a65dbe3cfd26bc756ec9d8a85138812556b81fc67337a4203f7f8",
+          "bytes": 479,
+          "decodedBytes": 2690,
+          "recordCount": 8,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_34_72",
+          "region": "g2_34_72",
+          "bounds": [
+            72,
+            34,
+            74,
+            36
+          ],
+          "dataBounds": [
+            73.9563763,
+            34.0977155,
+            73.9563763,
+            34.0977155
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_34_72.json.gz",
+          "sha256": "f6a54183419937ec0519a1316443ddd2661cd9d3c1cfcea75491a58bec13d0ea",
+          "bytes": 253,
+          "decodedBytes": 351,
+          "recordCount": 1,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_34_74",
+          "region": "g2_34_74",
+          "bounds": [
+            74,
+            34,
+            76,
+            36
+          ],
+          "dataBounds": [
+            74.1605745,
+            34.0326299,
+            75.418349,
+            34.7267302
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_34_74.json.gz",
+          "sha256": "4d6b6f9912681d1733ef81136a7bd255203cf0ccc5e5125be52e8dd080e0f73b",
+          "bytes": 1485,
+          "decodedBytes": 11720,
+          "recordCount": 34,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_34_76",
+          "region": "g2_34_76",
+          "bounds": [
+            76,
+            34,
+            78,
+            36
+          ],
+          "dataBounds": [
+            76.1240782,
+            34.0374822,
+            77.6013172,
+            34.5603767
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_34_76.json.gz",
+          "sha256": "2933fe8fa57309b4ea7ca74605581f59e02cc67fe90c113668942f39069a3acc",
+          "bytes": 781,
+          "decodedBytes": 4735,
+          "recordCount": 14,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_34_78",
+          "region": "g2_34_78",
+          "bounds": [
+            78,
+            34,
+            80,
+            36
+          ],
+          "dataBounds": [
+            79.1110744,
+            34.3310627,
+            79.1110744,
+            34.3310627
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_34_78.json.gz",
+          "sha256": "6fdf1157a63717784fb3a7b7258ff9bbbdce2f7da8f9cd4208ea9d4c821ea514",
+          "bytes": 237,
+          "decodedBytes": 337,
+          "recordCount": 1,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_8_72",
+          "region": "g2_8_72",
+          "bounds": [
+            72,
+            8,
+            74,
+            10
+          ],
+          "dataBounds": [
+            73.0258481,
+            8.268962,
+            73.0264228,
+            8.2690376
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_8_72.json.gz",
+          "sha256": "a68d28f0ae8a8af8ab6c5983caa4c26e0c0e9e4feceba0e77e225f6bd65e537f",
+          "bytes": 263,
+          "decodedBytes": 674,
+          "recordCount": 2,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_8_76",
+          "region": "g2_8_76",
+          "bounds": [
+            76,
+            8,
+            78,
+            10
+          ],
+          "dataBounds": [
+            76.2381175,
+            8.1564093,
+            77.9559997,
+            9.9920571
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_8_76.json.gz",
+          "sha256": "b7b320c55cfe6380b56f3532b30222e63778e66613d47b9836488d6764c309a6",
+          "bytes": 8479,
+          "decodedBytes": 78456,
+          "recordCount": 233,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_8_78",
+          "region": "g2_8_78",
+          "bounds": [
+            78,
+            8,
+            80,
+            10
+          ],
+          "dataBounds": [
+            78.0254145,
+            8.7850561,
+            79.3090936,
+            9.9222427
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_8_78.json.gz",
+          "sha256": "fb65796a8b17f75d15136b897b06a0025abade1211979db983e4cdcfde006242",
+          "bytes": 773,
+          "decodedBytes": 4408,
+          "recordCount": 13,
+          "format": "osm-points-gzip"
+        },
+        {
+          "id": "g2_8_92",
+          "region": "g2_8_92",
+          "bounds": [
+            92,
+            8,
+            94,
+            10
+          ],
+          "dataBounds": [
+            92.7752307,
+            9.2547542,
+            92.7762258,
+            9.2554464
+          ],
+          "file": "india/osm/d2a8ad27a5085ee1/shards-grid2/g2_8_92.json.gz",
+          "sha256": "115be938e7c3f1e53f1f25e2724fafe322355a8ebde1cc8aecb748fdbc4932af",
+          "bytes": 282,
+          "decodedBytes": 1057,
+          "recordCount": 3,
+          "format": "osm-points-gzip"
+        }
+      ],
+      "overview": {
+        "id": "india-overview",
+        "region": "india",
+        "bounds": [
+          68,
+          6.5,
+          97.5,
+          37.5
+        ],
+        "file": "india/osm/d2a8ad27a5085ee1/india-osm-all.json.gz",
+        "sha256": "6c7124e5f0176b8fc6d6cb355eb80941a949fb6959158cd7a15f73452034d30d",
+        "bytes": 112284,
+        "decodedBytes": 1237055,
+        "recordCount": 3659,
+        "format": "osm-points-gzip"
+      },
+      "licence": "ODbL-1.0",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "url": "https://www.openstreetmap.org/copyright",
+        "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+      },
+      "acquiredAt": "2026-12-01T12:55:01.306Z",
+      "sourceSnapshotAt": "2026-11-30T20:28:52Z",
+      "precisionDecimals": null,
+      "scopeDescription": "Search envelope for the classified Geofabrik India extract. This rectangle is not a national boundary or survey footprint.",
+      "visual": {
+        "file": "india/osm/d2a8ad27a5085ee1/india-osm-telecom.pmtiles",
+        "bytes": 1223289,
+        "sha256": "007342b4e3d1fd7cbb4ec5239eef69114d23b3a43b457eb3ebbfcd1e1671ded6",
+        "numTileEntries": 9044
+      }
+    },
+    {
+      "source": "opencellid",
+      "licence": "CC-BY-SA-4.0",
+      "attribution": {
+        "text": "Cell data from OpenCelliD, licensed under CC BY-SA 4.0. Changes: filtered to region, normalised to Signal schema v1, ITU E.212 assignee names added.",
+        "url": "https://opencellid.org",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "id": "opencellid-kattankulathur",
+      "version": "c5200a04f27c65ab",
+      "coverage": [
+        [
+          80.006,
+          12.786,
+          80.074,
+          12.854
+        ]
+      ],
+      "completeness": "complete",
+      "recordCount": 1021,
+      "acquiredAt": "2026-11-30T16:48:33.731Z",
+      "sourceSnapshotAt": null,
+      "precisionDecimals": 2,
+      "scopeDescription": "OpenCelliD API study area around Kattankulathur (complete per-box against getInAreaSize). Not region-wide.",
+      "partitions": [
+        {
+          "id": "kattankulathur",
+          "region": "kattankulathur",
+          "bounds": [
+            80.006,
+            12.786,
+            80.074,
+            12.854
+          ],
+          "file": "chennai-chengalpattu/ocid.geojson",
+          "sha256": "c5200a04f27c65ab1c6cf3b84379f96edbd2c0faf940150167c1c4fa1616aefa",
+          "bytes": 693310,
+          "decodedBytes": 693310,
+          "recordCount": 1021,
+          "format": "signal-geojson"
+        }
+      ]
+    },
+    {
+      "source": "opencellid",
+      "licence": "CC-BY-SA-4.0",
+      "attribution": {
+        "text": "Cell data from OpenCelliD, licensed under CC BY-SA 4.0. Changes: filtered to region, normalised to Signal schema v1, ITU E.212 assignee names added.",
+        "url": "https://opencellid.org",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "id": "opencellid-india",
+      "version": "pending",
+      "coverage": [
+        [
+          68,
+          6.5,
+          97.5,
+          37.5
+        ]
+      ],
+      "completeness": "unavailable",
+      "recordCount": null,
+      "partitions": [],
+      "acquiredAt": null,
+      "sourceSnapshotAt": null,
+      "precisionDecimals": null,
+      "scopeDescription": "Nationwide OpenCelliD export pending after provider rate limit."
+    }
+  ]
+}

@@ -133,7 +133,7 @@ export interface ScanResult {
   centre: { lat: number; lon: number };
   requestedM: number; effectiveM: number; minM: number;
   cells: RadiusHit[]; structures: RadiusHit[]; cellLocations: number;
-  scope: ScopeStatus | null; cellsVisible: boolean; structuresVisible: boolean; filtersActive: boolean;
+  scope: ScopeStatus | null; structureScope?: ScopeStatus | null; cellsVisible: boolean; structuresVisible: boolean; filtersActive: boolean;
   nearestGroups: { group: LocationGroup; distanceM: number }[];
   /** Centred on the device position: distances are from the user's reported position. */
   fromLocation?: boolean;
@@ -210,9 +210,12 @@ export function ScanView({ scan, onBack, onGroup, actions, onLocate, locating }:
       </section>
 
       <section className="scan-block" aria-labelledby="scan-structures">
+        {scan.structureScope === "partial" && <p className="field-hint">Only the portion inside the OSM extract is counted.</p>}
         <h3 id="scan-structures" className="block-title"><span className="swatch swatch--structure" aria-hidden />Mapped structures</h3>
         {!scan.structuresVisible ? (
           <EmptyState icon={MapPinOff} title="Layer hidden">Turn on the structures layer to include them.</EmptyState>
+        ) : scan.structureScope === "outside" ? (
+          <EmptyState icon={MapPinOff} title="Outside the supported OSM extract" testId="scan-osm-outside">Mapped telecom data is unavailable for this area.</EmptyState>
         ) : scan.structures.length === 0 ? (
           <EmptyState icon={Building2} title="No mapped structures within this radius">OpenStreetMap telecom mapping in this region is sparse.</EmptyState>
         ) : (

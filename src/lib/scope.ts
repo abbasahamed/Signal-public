@@ -1,4 +1,4 @@
-import { distanceMeters } from "./geo";
+import { distanceMeters, radiusBBox } from "./geo";
 import type { BBox } from "./types";
 
 export type ScopeStatus = "inside" | "partial" | "outside";
@@ -36,4 +36,43 @@ export function bboxAreaKm2([w, s, e, n]: BBox): number {
 /** Geodesic distance from a point to the nearest point of a bbox (0 when inside). */
 export function distanceToBBox(p: { lat: number; lon: number }, [w, s, e, n]: BBox): number {
   return distanceMeters(p, { lat: Math.min(Math.max(p.lat, s), n), lon: Math.min(Math.max(p.lon, w), e) });
+}
+
+/** Inclusive intersection for selecting point-bearing partitions on shared edges. */
+export function intersectsBounds(a: BBox, b: BBox): boolean {
+  return a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+}
+
+export function pointInScope(p: {lat: number; lon: number}, regions: readonly BBox[]): boolean {
+  return regions.some(([w, s, e, n]) => p.lon >= w && p.lon <= e && p.lat >= s && p.lat <= n);
+}
+
+/** Subtract the rectangle union without double-counting overlaps or dropping seams. */
+function uncovered(query: BBox, regions: readonly BBox[]): BBox[] {
+  let remaining = [query];
+  for (const region of regions) {
+    remaining = remaining.flatMap((box): BBox[] => {
+      const [w, s, e, n] = box;
+      const W = Math.max(w, region[0]), S = Math.max(s, region[1]);
+      const E = Math.min(e, region[2]), N = Math.min(n, region[3]);
+      if (W >= E || S >= N) return [box];
+      return ([[w, s, W, n], [E, s, e, n], [W, s, E, S], [W, N, E, n]] as BBox[])
+        .filter(([x, y, right, top]) => x < right && y < top);
+    });
+    if (!remaining.length) break;
+  }
+  return remaining;
+}
+
+export function boundsScopeStatus(query: BBox, regions: readonly BBox[]): ScopeStatus {
+  if (!regions.some((box) => query[0] < box[2] && query[2] > box[0] && query[1] < box[3] && query[3] > box[1])) return "outside";
+  return uncovered(query, regions).length ? "partial" : "inside";
+}
+
+export function scanRegionsStatus(centre: {lat: number; lon: number}, radiusM: number, regions: readonly BBox[]): ScopeStatus {
+  const relevant = regions.filter((box) => scanScopeStatus(centre, radiusM, box) !== "outside");
+  if (!relevant.length) return "outside";
+  if (relevant.length === 1) return scanScopeStatus(centre, radiusM, relevant[0]);
+  const gaps = uncovered(radiusBBox(centre, radiusM), relevant);
+  return gaps.some((gap) => distanceToBBox(centre, gap) < radiusM) ? "partial" : "inside";
 }

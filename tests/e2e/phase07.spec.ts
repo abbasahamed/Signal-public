@@ -38,7 +38,7 @@ test("repeated workspace and theme switching retains one map and usable controls
   test.setTimeout(90_000);
   const failures: string[] = [];
   page.on("pageerror", (e) => failures.push(e.message));
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   const originalMap = await page.evaluateHandle(() => window.__signal!.map);
   const nav = isMobile ? "nav-bottom" : "nav-top";

@@ -8,6 +8,8 @@ import type { ActivityAssessment, MeasurementResult, StabilitySession } from "..
 import type { EvidenceDossier } from "../evidence";
 import type { AreaResult, LocationComparison } from "../location-compare";
 import type { RouteAnalysis, LatLon } from "../route";
+import { describeSpatialResult } from "../spatial-evidence";
+import type { SpatialResult } from "../spatial-loader";
 import type { ScopeStatus } from "../scope";
 import type { BBox, DatasetManifest } from "../types";
 import { validEvidence, validPassportFields } from "./validation";
@@ -21,7 +23,7 @@ interface Base<K extends string> { id: string; kind: K; title: string; capturedA
 export type ThroughputSnap = Base<"throughput"> & { result: MeasurementResult; findings: Finding[] };
 export type StabilitySnap = Base<"stability"> & { session: StabilitySession; findings: Finding[] };
 export type ReadinessSnap = Base<"readiness"> & { assessments: ActivityAssessment[]; throughputAt: string | null; stabilityAt: string | null };
-export type ScanSnap = Base<"scan"> & { centre: LatLon | null; radiusM: number; scope: ScopeStatus | null; records: number; coordinates: number; radios: Counts; operators: Counts; structures: number; filtersActive: boolean };
+export type ScanSnap = Base<"scan"> & { centre: LatLon | null; radiusM: number; scope: ScopeStatus | null; structureScope?: ScopeStatus; records: number; coordinates: number; radios: Counts; operators: Counts; structures: number; filtersActive: boolean };
 export type NetworkCompareSnap = Base<"network-compare"> & {
   a: { key: string; records: number; coordinates: number; radios: { radio: string; count: number; pct: number | null }[] };
   b: { key: string; records: number; coordinates: number; radios: { radio: string; count: number; pct: number | null }[] };
@@ -32,17 +34,18 @@ export type AreaSnap = Omit<AreaResult, "cellIds" | "spec"> & { spec: { label: s
 export type LocationCompareSnap = Base<"location-compare"> & Omit<LocationComparison, "a" | "b" | "locations"> & { a: AreaSnap; b: AreaSnap };
 export type RouteSnap = Base<"route"> & {
   waypoints: LatLon[]; halfWidthM: number; lengthM: number; records: number; coordinates: number; radios: Counts; operators: Counts;
-  structures: number; availability: RouteAnalysis["availability"]; insideM: number; nearestM: number | null;
+  structures: number; structureScope?: ScopeStatus; availability: RouteAnalysis["availability"]; insideM: number; nearestM: number | null;
   segments: { index: number; startM: number; endM: number; records: number; coordinates: number; availability: string; evidence: string; nearestM: number | null }[];
 };
 export type DensitySnap = Base<"density"> & {
-  size: 1 | 2; filters: { radio: string; operator: string }; records: number; cellsWithRecords: number; emptyInScope: number;
+  source?: "openstreetmap"; size: 1 | 2; filters: { radio: string; operator: string }; records: number; cellsWithRecords: number; emptyInScope: number;
   cells: { id: string; centre: LatLon; records: number; coordinates: number; coverage: string }[]; selected: string | null;
 };
 export type DossierSnap = Base<"dossier"> & { dossier: EvidenceDossier };
-export type EvidenceSnapshot = ThroughputSnap | StabilitySnap | ReadinessSnap | ScanSnap | NetworkCompareSnap | LocationCompareSnap | RouteSnap | DensitySnap | DossierSnap;
+export type SpatialSnap = Base<"spatial-availability"> & { evidenceVersion: 1; datasets: ReturnType<typeof describeSpatialResult>[] };
+export type EvidenceSnapshot = SpatialSnap | ThroughputSnap | StabilitySnap | ReadinessSnap | ScanSnap | NetworkCompareSnap | LocationCompareSnap | RouteSnap | DensitySnap | DossierSnap;
 export type EvidenceKind = EvidenceSnapshot["kind"];
-export const KINDS: EvidenceKind[] = ["throughput", "stability", "readiness", "scan", "network-compare", "location-compare", "route", "density", "dossier"];
+export const KINDS: EvidenceKind[] = ["throughput", "stability", "readiness", "scan", "network-compare", "location-compare", "route", "density", "dossier", "spatial-availability"];
 
 export interface SourceMeta {
   source: string; name: string; licence: string; licenceUrl: string; attribution: string; attributionUrl: string;
@@ -95,10 +98,10 @@ export const snapStability = (session: StabilitySession, findings: Finding[], m:
 export const snapReadiness = (assessments: ActivityAssessment[], src: { throughput: MeasurementResult | null; stability: StabilitySession | null }, m: Meta): ReadinessSnap =>
   deepFreeze({ ...base("readiness", "Activity readiness", m, (src.throughput ? isFixture(src.throughput.providerId) : false) || (src.stability ? isFixture(src.stability.providerId) : false)),
     assessments: clone(assessments), throughputAt: src.throughput?.startedAt ?? null, stabilityAt: src.stability?.startedAt ?? null });
-export function snapScan(s: { centre: LatLon | null; effectiveM: number; scope: ScopeStatus | null; cells: { record: { lat: number; lon: number; radio: string | null } }[]; cellLocations: number; structures: unknown[]; filtersActive: boolean }, operators: Counts, m: Meta): ScanSnap {
+export function snapScan(s: { centre: LatLon | null; effectiveM: number; scope: ScopeStatus | null; structureScope?: ScopeStatus | null; cells: { record: { lat: number; lon: number; radio: string | null } }[]; cellLocations: number; structures: unknown[]; filtersActive: boolean }, operators: Counts, m: Meta): ScanSnap {
   const radios: Counts = {};
   for (const h of s.cells) { const k = h.record.radio ?? "unknown"; radios[k] = (radios[k] ?? 0) + 1; }
-  return deepFreeze({ ...base("scan", `Area Scan, ${s.effectiveM / 1000} km`, m), centre: s.centre ? { ...s.centre } : null, radiusM: s.effectiveM, scope: s.scope, records: s.cells.length, coordinates: s.cellLocations,
+  return deepFreeze({ ...base("scan", `Area Scan, ${s.effectiveM / 1000} km`, m), centre: s.centre ? { ...s.centre } : null, radiusM: s.effectiveM, scope: s.scope, ...(s.structureScope ? { structureScope: s.structureScope } : {}), records: s.cells.length, coordinates: s.cellLocations,
     radios, operators: { ...operators }, structures: s.structures.length, filtersActive: s.filtersActive });
 }
 export function snapNetworkCompare(c: { a: NetworkCompareSnap["a"] & object; b: NetworkCompareSnap["b"] & object; shared: number; onlyA: number; onlyB: number; scope: NetworkCompareSnap["scope"] }, m: Meta): NetworkCompareSnap {
@@ -113,11 +116,15 @@ export function snapLocationCompare(c: LocationComparison, m: Meta): LocationCom
 }
 export const snapRoute = (waypoints: LatLon[], a: RouteAnalysis, m: Meta): RouteSnap => deepFreeze({
   ...base("route", `Route, ${(a.lengthM / 1000).toFixed(2)} km`, m), waypoints: clone(waypoints), halfWidthM: a.halfWidthM, lengthM: a.lengthM, records: a.records, coordinates: a.coordinates,
-  radios: { ...a.radios }, operators: { ...a.operators }, structures: a.structures.length, availability: a.availability, insideM: a.insideM, nearestM: a.nearestM,
+  radios: { ...a.radios }, operators: { ...a.operators }, structures: a.structures.length, ...(a.structureScope ? { structureScope: a.structureScope } : {}), availability: a.availability, insideM: a.insideM, nearestM: a.nearestM,
   segments: a.segments.map((s) => ({ index: s.index, startM: s.startM, endM: s.endM, records: s.records, coordinates: s.coordinates, availability: s.availability, evidence: s.evidence, nearestM: s.nearestM })),
 });
-export const snapDensity = (d: Omit<DensitySnap, keyof Base<"density">>, m: Meta): DensitySnap => deepFreeze({ ...base("density", `Recorded-cell density, ${d.size === 1 ? "0.01°" : "0.02°"} grid`, m), ...clone(d) });
+export const snapDensity = (d: Omit<DensitySnap, keyof Base<"density">>, m: Meta): DensitySnap => deepFreeze({ ...base("density", d.source === "openstreetmap" ? "Mapped telecom density" : `Recorded-cell density, ${d.size === 1 ? "0.01°" : "0.02°"} grid`, m), ...clone(d) });
 export const snapDossier = (d: EvidenceDossier, m: Meta): DossierSnap => deepFreeze({ ...base("dossier", `Data confidence: ${d.selection}`, m), dossier: clone(d) });
+
+/** Snapshot only exact counts, source metadata and availability. Query geometry and partition identifiers stay local. */
+export const snapSpatialAvailability = (results: readonly SpatialResult[], m: Meta): SpatialSnap =>
+  deepFreeze({ ...base("spatial-availability", "India spatial data", m), evidenceVersion: 1, datasets: results.map(describeSpatialResult) });
 
 /* ---------- passport ---------- */
 export const METHODOLOGY = [
@@ -173,9 +180,10 @@ export function withoutLocation(p: Passport): Passport {
       case "readiness": return { ...e, title: "Activity readiness" };
       case "scan": return { ...e, centre: null, title: "Area Scan" };
       case "route": return { ...e, title: "Route analysis", waypoints: [] };
-      case "density": return { ...e, title: "Recorded-cell density", selected: null };
+      case "density": return { ...e, title: e.source === "openstreetmap" ? "Mapped telecom density" : "Recorded-cell density", selected: null };
       case "network-compare": return { ...e, title: "Network comparison", scope: { ...e.scope, centre: null } };
       case "location-compare": return { ...e, title: "Area A vs Area B", a: { ...e.a, spec: { ...e.a.spec, lat: null, lon: null, label: "A" } }, b: { ...e.b, spec: { ...e.b.spec, lat: null, lon: null, label: "B" } } };
+      case "spatial-availability": return { ...e, title: "India spatial data" };
       case "dossier": return { ...e, title: "Data confidence", dossier: { ...e.dossier, selection: "Selected area" } };
     }
   });

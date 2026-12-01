@@ -2,6 +2,12 @@
 
 Versions are release candidates for the JioCoder Hackathon 2026 submission. Dates are IST.
 
+## 0.9.0-rc.1 (1 Dec 2026)
+
+- India opens on the nationwide OpenStreetMap telecom extract. Explore loads all 3,659 features from one verified static bundle. The separate Kattankulathur study retains 1,021 cellular records.
+- Area Scan, Location Compare, Route Intelligence and density distinguish mapped structures from regional cellular evidence. Passport and History preserve their source availability.
+- Locate Me, recenter and private scans reuse the loaded nationwide data. The existing regional view remains available at `/regional`.
+
 ## 0.8.4-rc.8 (1 Dec 2026): Basemap publication clearance
 - **Offline basemap provenance:** Rebuilt `public/basemap/region.pack` (9.53 MB, 320 entries) directly from OpenFreeMap's official downloadable planet PMTiles archive (`btrfs.openfreemap.com/areas/planet/20261122_124456_pt/tiles.pmtiles`, HTTP Range extract) and official static asset archives (`assets.openfreemap.com/{styles,sprites,fonts}`), eliminating all reliance on `tiles.openfreemap.org` for offline pack builds.
 

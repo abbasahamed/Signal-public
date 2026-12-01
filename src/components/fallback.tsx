@@ -68,8 +68,8 @@ export function MapFallback({ reason, mode, groups, compareLocations, onGroup, o
 export type LocStatus = "idle" | "locating" | "ok" | "denied" | "unavailable" | "timeout" | "unsupported";
 
 /** Explains the result of an explicit location request. The position never leaves this component tree. */
-export function LocationNotice({ status, inside, distanceKm, position, stale = false, watching = false, mapAvailable = true, onlineMap = false, localMap = "idle", streetDetail = null, onOnlineMap, onWatch, onRecentre, onScan, onStudyArea, onRetry, onClear }: {
-  status: LocStatus; inside: boolean | null; distanceKm: number | null;
+export function LocationNotice({ status, inside, distanceKm, canScanOutside = false, position, stale = false, watching = false, mapAvailable = true, onlineMap = false, localMap = "idle", streetDetail = null, onOnlineMap, onWatch, onRecentre, onScan, onStudyArea, onRetry, onClear }: {
+  status: LocStatus; inside: boolean | null; distanceKm: number | null; canScanOutside?: boolean;
   onlineMap?: boolean; localMap?: "idle" | "loading" | "ready" | "failed"; streetDetail?: boolean | null; onOnlineMap?: (on: boolean) => void;
   position?: DevicePosition | null; stale?: boolean; watching?: boolean; mapAvailable?: boolean;
   onWatch?: (on: boolean) => void; onRecentre?: () => void;
@@ -117,9 +117,9 @@ export function LocationNotice({ status, inside, distanceKm, position, stale = f
       )}
       {!inside && <p className="loc-outside-note" data-testid="loc-outside-note">~{distanceKm?.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km from the study area. No cell records collected here (not the same as no coverage).</p>}
       <div className="locate-actions">
-        {inside && <button type="button" className="btn btn--primary btn--sm" onClick={onScan} data-testid="loc-scan">Scan around me</button>}
+        {(inside || canScanOutside) && <button type="button" className="btn btn--primary btn--sm" onClick={onScan} data-testid="loc-scan">Scan around me</button>}
         {onRecentre && mapAvailable && <button type="button" className="btn btn--secondary btn--sm" onClick={onRecentre} data-testid="loc-recentre">Recentre</button>}
-        <button type="button" className="btn btn--secondary btn--sm" onClick={onStudyArea} data-testid="loc-study-area">{inside ? "Study area" : "Return to study area"}</button>
+        <button type="button" className="btn btn--secondary btn--sm" onClick={onStudyArea} data-testid="loc-study-area">{canScanOutside ? "India overview" : inside ? "Study area" : "Return to study area"}</button>
         <button type="button" className="btn btn--secondary btn--sm" onClick={onClear} data-testid="loc-clear">Clear</button>
       </div>
       {mapAvailable && onOnlineMap && (

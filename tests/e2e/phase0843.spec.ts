@@ -49,7 +49,7 @@ for (const [name, geo] of [["Chennai", IN], ["Delhi", DELHI], ["London", { latit
   test(`fresh visit from ${name} with permission already granted: study-area overview, no location request, no marker, no scan`, async ({ page, context }) => {
     await audit(page);
     await grant(context, geo);
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await page.waitForTimeout(500);
     expect(await geoCalls(page)).toBe(0);
@@ -71,7 +71,7 @@ for (const [name, geo] of [["Chennai", IN], ["Delhi", DELHI], ["London", { latit
 test("a shared link restores its view and scan as a shared view, never as the device position", async ({ page, context }) => {
   await audit(page);
   await grant(context, DELHI);
-  await page.goto("/?at=12.8301,80.0512,14&scan=12.8301,80.0512,1000");
+  await page.goto("/regional?at=12.8301,80.0512,14&scan=12.8301,80.0512,1000");
   await waitForMap(page);
   await expect(page.getByTestId("scan-result")).toBeVisible();
   await expect(page.getByTestId("map-context")).toHaveAttribute("data-source", "link");
@@ -87,7 +87,7 @@ test("a shared link restores its view and scan as a shared view, never as the de
 test("after locating, the map keeps streets and labels from the offline pack with zero external map requests", async ({ page, context }) => {
   const external = await audit(page);
   await grant(context, IN);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await expect.poll(() => external.some((u) => u.includes("/audit/"))).toBe(true); // the online map before locating
   const before = external.length;
@@ -117,7 +117,7 @@ test("after locating, the map keeps streets and labels from the offline pack wit
 test("online map needs explicit consent; revoking it stops external requests at once; Clear location resets it", async ({ page, context }) => {
   const external = await audit(page);
   await grant(context, IN);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await locate(page);
   await openPanel(page);
@@ -146,7 +146,7 @@ test("online map needs explicit consent; revoking it stops external requests at 
 test("outside the dataset: centred on the real position, no unrelated records, honest note, return to study area", async ({ page, context }) => {
   const external = await audit(page);
   await grant(context, DELHI);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   const before = external.length;
   await locate(page, "loc-outside");
@@ -169,7 +169,7 @@ test("outside the dataset: centred on the real position, no unrelated records, h
 test("denied permission: no marker, no private switch, honest message, map unchanged", async ({ page }) => {
   await audit(page);
   await page.addInitScript(() => { navigator.geolocation.getCurrentPosition = (_ok, err) => setTimeout(() => err?.({ code: 1, message: "denied", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError), 30); });
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   const c0 = await centre(page);
   await page.getByTestId("locate-me").click();
@@ -184,7 +184,7 @@ test("denied permission: no marker, no private switch, honest message, map uncha
 test("Scan Around Me uses the acquired position; a manual scan keeps the marker and the offline map", async ({ page, context }) => {
   const external = await audit(page);
   await grant(context, IN);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   const before = external.length;
   await locate(page);
@@ -213,7 +213,7 @@ test("while the offline map is still downloading, a located map makes no online 
   const external = await audit(page);
   await page.route("**/basemap/region.pack", async (route) => { await new Promise((r) => setTimeout(r, 2500)); await route.continue(); });
   await grant(context, IN);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await expect.poll(() => external.some((u) => u.includes("/audit/"))).toBe(true);
   const before = external.length;
@@ -231,7 +231,7 @@ test("while the offline map is still downloading, a located map makes no online 
 test("phones: after locating, the dot sits in the visible map above the sheet", async ({ page, context }) => {
   test.skip(page.viewportSize()!.width >= 900, "sheet layouts only");
   await grant(context, IN);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await page.getByTestId("locate-me").click();
   await expect(page.getByTestId("loc-inside")).toBeVisible();
@@ -257,7 +257,7 @@ test("the offline map request carries the site's session cookie (protected deplo
   });
   await audit(page);
   await grant(context, IN);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await locate(page);
   expect(cookies.length).toBeGreaterThan(0);
@@ -270,7 +270,7 @@ test("a failed offline-map download is explained on the map, stays private, and 
   let fail = true;
   await page.route("**/basemap/region.pack", (route) => (fail ? route.abort("failed") : route.continue()));
   await grant(context, IN);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await expect.poll(() => external.some((u) => u.includes("/audit/"))).toBe(true);
   const before = external.length;
@@ -290,7 +290,7 @@ test("a failed offline-map download is explained on the map, stays private, and 
 });
 
 test("the release version and build are visible on screen", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await openPanel(page);
   const version = RELEASE_VERSION.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

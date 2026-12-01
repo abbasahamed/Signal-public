@@ -9,7 +9,7 @@ export const OCID_COLUMNS = [
 ] as const;
 
 const INT = /^-?\d+$/;
-const NUM = /^-?\d+(\.\d+)?$/;
+const NUM = /^[+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i;
 
 function int(v: string | undefined): number | null {
   if (v === undefined || v.trim() === "") return null;

@@ -1,3 +1,5 @@
+import { DATA_STATES } from "../spatial-evidence";
+
 /** The complete v1 storage contract. Unknown fields are rejected before cloning or rendering. */
 type Check = (value: unknown) => boolean;
 
@@ -76,7 +78,7 @@ const comparisonSide = shape({
 });
 const area = shape({
   spec: shape({ label: title, lat: nullable(lat), lon: nullable(lon), radiusM: positive }),
-  areaKm2: nonnegative, records: count, coordinates: count, radios: counts, operators: counts, structures: count, structureKinds: counts,
+  areaKm2: nonnegative, records: count, coordinates: count, radios: counts, operators: counts, structures: count, structureScope: optional(scope), structureKinds: counts,
   scope: nullable(scope), scopeShare: nullable(nonnegative), perKm2InScope: nullable(nonnegative),
   edgeSensitive: shape({ inside: count, outside: count }), nearestM: nullable(nonnegative),
 });
@@ -96,7 +98,7 @@ const checks: Record<string, Check> = {
   throughput: evidenceShape("throughput", { result: throughput, findings: arr(finding, 100) }),
   stability: evidenceShape("stability", { session, findings: arr(finding, 100) }),
   readiness: evidenceShape("readiness", { assessments: arr(assessment, 30), throughputAt: nullable(date), stabilityAt: nullable(date) }),
-  scan: evidenceShape("scan", { centre: nullable(point), radiusM: positive, scope: nullable(scope), records: count, coordinates: count, radios: counts, operators: counts, structures: count, filtersActive: boolean }),
+  scan: evidenceShape("scan", { centre: nullable(point), radiusM: positive, scope: nullable(scope), structureScope: optional(scope), records: count, coordinates: count, radios: counts, operators: counts, structures: count, filtersActive: boolean }),
   "network-compare": evidenceShape("network-compare", {
     a: comparisonSide, b: comparisonSide, shared: count, onlyA: count, onlyB: count,
     scope: shape({ kind: oneOf("study", "scan"), status: nullable(scope), centre: nullable(point), radiusM: nullable(positive) }),
@@ -107,13 +109,21 @@ const checks: Record<string, Check> = {
   }),
   route: evidenceShape("route", {
     waypoints: arr(point, 25), halfWidthM: positive, lengthM: nonnegative, records: count, coordinates: count, radios: counts, operators: counts,
-    structures: count, availability: scope, insideM: nonnegative, nearestM: nullable(nonnegative),
+    structures: count, structureScope: optional(scope), availability: scope, insideM: nonnegative, nearestM: nullable(nonnegative),
     segments: arr(shape({ index: count, startM: nonnegative, endM: nonnegative, records: count, coordinates: count,
       availability: scope, evidence: oneOf("records", "none", "partial", "outside"), nearestM: nullable(nonnegative) }), 100),
   }),
   density: evidenceShape("density", {
-    size: oneOf(1, 2), filters: shape({ radio: str, operator: str }), records: count, cellsWithRecords: count, emptyInScope: count,
+    source: optional(oneOf("openstreetmap")), size: oneOf(1, 2), filters: shape({ radio: str, operator: str }), records: count, cellsWithRecords: count, emptyInScope: count,
     cells: arr(shape({ id, centre: point, records: count, coordinates: count, coverage: scope }), 10_000), selected: nullable(id),
+  }),
+  "spatial-availability": evidenceShape("spatial-availability", {
+    evidenceVersion: oneOf(1),
+    datasets: arr((v) => shape({
+      dataset: id, version: id, source: oneOf("openstreetmap", "opencellid"), licence: text(80),
+      attribution: text(512), snapshotAt: nullable(date), precisionDecimals: nullable(count),
+      state: oneOf(...DATA_STATES), count: nullable(count),
+    })(v) && obj(v) && (v.state === "empty" ? v.count === 0 : v.state === "available" ? positive(v.count) : v.count === null), 32),
   }),
   dossier: evidenceShape("dossier", { dossier: shape({
     selection: str, sources: arr(shape({ ...attribution, items: arr(evidenceItem, 80) }), 12), connection: evidenceItem, generatedFor: str,

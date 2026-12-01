@@ -6,7 +6,7 @@ import { focusOn, idle, openPanel, setTheme, waitForMap } from "./helpers";
 const opKey = "(r) => ({ 'Bharti Airtel Ltd.': 'Airtel', 'BSNL': 'BSNL', 'Hutchison Essar South Ltd.': 'Vodafone (Vi lineage)', 'Hutchison Essar Cellular Ltd.': 'Vodafone (Vi lineage)', 'Aircell Cellular Ltd': 'Aircel (legacy)', 'Tata Teleservices Ltd/GSM': 'Tata Docomo (legacy)', 'Reliance Communications Ltd/GSM': 'Reliance Communications (legacy)' })[r.networkOperator] ?? ({ '405-869': 'Jio', '405-852': 'Vi (legacy Idea)' })[`${r.mcc}-${r.mnc}`] ?? `Unknown operator (${r.mcc}-${r.mnc})`";
 
 async function gotoCompare(page: Page, query = "") {
-  await page.goto(`/?w=compare${query}`);
+  await page.goto(`/regional?w=compare${query}`);
   await waitForMap(page);
   await expect(page.getByTestId("compare-view")).toBeVisible();
   await openPanel(page);
@@ -34,7 +34,7 @@ const fmt = (n: number) => n.toLocaleString("en-IN");
 
 test.describe("Compare workspace", () => {
   test("metrics, technology shares and coordinate overlap match an independent count", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await page.getByTestId(page.viewportSize()!.width < 900 ? "nav-bottom-compare" : "nav-top-compare").click();
     await expect(page.getByTestId("compare-view")).toBeVisible();
@@ -86,7 +86,7 @@ test.describe("Compare workspace", () => {
 
   test("scan comparison counts only records within the radius and labels partial scope", async ({ page }) => {
     // centre on the study-area edge so the circle crosses it
-    const centre = await (async () => { await page.goto("/"); await waitForMap(page);
+    const centre = await (async () => { await page.goto("/regional"); await waitForMap(page);
       return page.evaluate(() => { const c = window.__signal!.allRecords().filter((r) => r.recordType === "estimated_cell"); return { lat: Math.max(...c.map((r) => r.lat)), lon: Number(((Math.min(...c.map((r) => r.lon)) + Math.max(...c.map((r) => r.lon))) / 2).toFixed(4)) }; }); })();
     await gotoCompare(page, `&in=scan&scan=${centre.lat}%2C${centre.lon}%2C3000`);
     await expect(page.getByTestId("compare-scope-partial")).toContainText("Partial");
@@ -108,7 +108,7 @@ test.describe("Compare workspace", () => {
   });
 
   test("switching workspaces and themes keeps camera, selection and overlays", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     const { x, y } = await focusOn(page, "estimated_cell", 14);
     await page.mouse.click(x, y);
@@ -132,7 +132,7 @@ test.describe("Compare workspace", () => {
 test.describe("URL state", () => {
   test("restores workspace, assignments, scan area and map position from a link", async ({ page }) => {
     // A link made before brand names (ITU assignee value) still resolves to the same records.
-    await page.goto("/?w=compare&a=BSNL&b=Aircell+Cellular+Ltd&in=scan&scan=12.8231%2C80.0442%2C2000&at=12.81%2C80.03%2C13.5");
+    await page.goto("/regional?w=compare&a=BSNL&b=Aircell+Cellular+Ltd&in=scan&scan=12.8231%2C80.0442%2C2000&at=12.81%2C80.03%2C13.5");
     await waitForMap(page);
     await openPanel(page);
     await expect(page.getByTestId("compare-a")).toHaveValue("BSNL");
@@ -144,7 +144,7 @@ test.describe("URL state", () => {
   });
 
   test("restores Explore filters and scan", async ({ page }) => {
-    await page.goto("/?op=BSNL&radio=GSM&scan=12.8231%2C80.0442%2C2000");
+    await page.goto("/regional?op=BSNL&radio=GSM&scan=12.8231%2C80.0442%2C2000");
     await waitForMap(page);
     await expect(page.getByTestId("scan-result")).toBeVisible();
     const n = await page.evaluate(() => window.__signal!.allRecords().filter((r) => r.networkOperator === "BSNL" && r.radio === "GSM").length);
@@ -155,7 +155,7 @@ test.describe("URL state", () => {
   });
 
   test("invalid and unknown parameters are ignored with a notice, and the URL is normalised", async ({ page }) => {
-    await page.goto("/?w=admin&radio=5G&a=NotAnOperator&at=999%2C80%2C12&op=BSNL");
+    await page.goto("/regional?w=admin&radio=5G&a=NotAnOperator&at=999%2C80%2C12&op=BSNL");
     await waitForMap(page);
     await expect(page.getByRole("status").filter({ hasText: "weren’t recognised" })).toBeVisible();
     await expect(page.getByTestId("overview")).toBeVisible();
@@ -163,7 +163,7 @@ test.describe("URL state", () => {
   });
 
   test("map position is written to the URL without adding history entries", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     const len = await page.evaluate(() => history.length);
     await page.evaluate(() => window.__signal!.map.jumpTo({ center: [80.05, 12.83], zoom: 13.25 }));
@@ -174,7 +174,7 @@ test.describe("URL state", () => {
   test("copy link puts the current view on the clipboard", async ({ page, context, browserName }) => {
     test.skip(browserName !== "chromium", "clipboard permissions");
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/?w=compare");
+    await page.goto("/regional?w=compare");
     await waitForMap(page);
     await page.getByTestId("copy-link").click();
     await expect(page.getByRole("status").filter({ hasText: "Link copied" })).toBeVisible();
@@ -191,7 +191,7 @@ test.describe("Geolocation (explicit, private)", () => {
       const orig = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
       navigator.geolocation.getCurrentPosition = (...a: Parameters<typeof orig>) => { (window as unknown as { __geoCalls: number }).__geoCalls++; return orig(...a); };
     });
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => (window as unknown as { __geoCalls: number }).__geoCalls)).toBe(0);
@@ -200,7 +200,7 @@ test.describe("Geolocation (explicit, private)", () => {
   test("inside the study area: marker shown, location kept out of the URL, sharing asks first", async ({ page, context }) => {
     await context.grantPermissions(["geolocation", "clipboard-read", "clipboard-write"]);
     await context.setGeolocation({ latitude: 12.8231, longitude: 80.0442 });
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await page.getByTestId("locate").click();
     await expect(page.getByTestId("loc-inside")).toBeVisible();
@@ -223,7 +223,7 @@ test.describe("Geolocation (explicit, private)", () => {
   test("outside the study area: explains missing data, offers the study area", async ({ page, context }) => {
     await context.grantPermissions(["geolocation"]);
     await context.setGeolocation({ latitude: 13.0827, longitude: 80.2757 });
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await page.getByTestId("locate").click();
     await expect(page.getByTestId("loc-outside")).toContainText("Outside available cellular dataset");
@@ -241,7 +241,7 @@ test.describe("Geolocation (explicit, private)", () => {
     await page.addInitScript(() => {
       navigator.geolocation.getCurrentPosition = (_ok, err) => setTimeout(() => err?.({ code: 1, message: "denied", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError), 50);
     });
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await page.getByTestId("locate").click();
     await expect(page.getByTestId("loc-denied")).toContainText("denied");
@@ -252,7 +252,7 @@ test.describe("Geolocation (explicit, private)", () => {
       let n = 0;
       navigator.geolocation.getCurrentPosition = (_ok, err) => setTimeout(() => err?.({ code: n++ === 0 ? 3 : 2, message: "", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError), 50);
     });
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await page.getByTestId("locate").click();
     await expect(page.getByTestId("loc-timeout")).toBeVisible();
@@ -272,7 +272,7 @@ test.describe("WebGL unavailable", () => {
   });
 
   test("shows a list instead of a blank map; inspection, scan and attribution still work", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await expect(page.getByTestId("map-fallback")).toBeVisible();
     await expect(page.getByTestId("map-fallback")).toContainText("Map unavailable");
     await expect(page.getByTestId("metric-cells")).toContainText("1,021");
@@ -298,7 +298,7 @@ test.describe("WebGL unavailable", () => {
   });
 
   test("compare still computes without a map", async ({ page }) => {
-    await page.goto("/?w=compare");
+    await page.goto("/regional?w=compare");
     await expect(page.getByTestId("map-fallback")).toBeVisible();
     await expect(page.getByTestId("compare-view")).toBeVisible();
     await expect(page.getByTestId("compare-legend-inline")).toBeAttached();

@@ -19,7 +19,7 @@ import type { BBox, SignalRecord } from "@/lib/types";
 const WORKER_URL = "/vendor/maplibre-gl-worker.mjs?v=6.20.0";
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 const FONT = ["Noto Sans Regular"];
-const INTERACTIVE = ["cell-groups", "cell-clusters", "structures", "compare-points", "route-waypoints", "route-seg-hit", "route-hits", "density-fill"];
+const INTERACTIVE = ["structure-clusters", "cell-groups", "cell-clusters", "structures", "compare-points", "route-waypoints", "route-seg-hit", "route-hits", "density-fill"];
 const INSIGHT_SOURCES = ["route-line", "route-segments", "route-waypoints", "route-hits", "density", "density-labels", "outside-mask"] as const;
 
 /** True when the browser can create a WebGL context (MapLibre needs one). */
@@ -49,6 +49,7 @@ export interface MapViewportProps {
   selection: MapSelection;
   pickMode: boolean;
   attribution: { cells: string | null; structures: string | null };
+  clusterStructures?: boolean;
   initialView: { center: [number, number]; zoom: number };
   mode: "explore" | "compare" | "insights";
   /** Insights overlay (Phase 05); null outside Insights. */
@@ -128,7 +129,7 @@ function install(map: MapLibreMap, p: MapViewportProps, t: MapTokens) {
   const glyphs = !!map.getStyle().glyphs;
   map.addSource("scope", { type: "geojson", data: d.scope });
   map.addSource("scan", { type: "geojson", data: d.scan });
-  map.addSource("structures", { type: "geojson", data: d.structures, promoteId: "id", attribution: p.attribution.structures ?? undefined });
+  map.addSource("structures", { type: "geojson", data: d.structures, cluster: p.clusterStructures, clusterRadius: 28, clusterMaxZoom: 9, promoteId: "id", attribution: p.attribution.structures ?? undefined });
   map.addSource("cells", {
     type: "geojson", data: d.cells, cluster: true, clusterRadius: 36, clusterMaxZoom: 11,
     clusterProperties: { records: ["+", ["get", "count"]], ...Object.fromEntries(MAJOR_GROUPS.map((g) => [`m_${g.id}`, ["+", ["get", `m_${g.id}`]]])) }, promoteId: "key", attribution: p.attribution.cells ?? undefined,
@@ -159,9 +160,18 @@ function install(map: MapLibreMap, p: MapViewportProps, t: MapTokens) {
   map.addLayer({ id: "scan-fill", type: "fill", source: "scan", paint: { "fill-color": t["map-scan"], "fill-opacity": 0.08 } });
   map.addLayer({ id: "scan-line", type: "line", source: "scan", paint: { "line-color": t["map-scan"], "line-width": 1.75 } });
 
+  if (p.clusterStructures) {
+    map.addLayer({ id: "structure-clusters", type: "circle", source: "structures", filter: ["has", "point_count"], paint: {
+      "circle-color": t["map-structure"], "circle-opacity": 0.85, "circle-stroke-color": t["map-point-ring"],
+      "circle-stroke-width": 1, "circle-radius": SQRT_RADIUS("point_count", 7, 0.75),
+    } });
+    if (glyphs) map.addLayer({ id: "structure-cluster-count", type: "symbol", source: "structures", filter: ["has", "point_count"],
+      layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Regular"], "text-size": 10 },
+      paint: { "text-color": "#fff" } });
+  }
   // Physical structures (OSM): diamonds for towers and masts, hollow squares for facilities (not radio sites).
   map.addLayer({
-    id: "structures", type: "symbol", source: "structures",
+    id: "structures", type: "symbol", source: "structures", filter: ["!", ["has", "point_count"]],
     layout: {
       "icon-image": ["match", ["get", "infrastructureKind"], "telecom_facility", "sig-square", "sig-diamond"],
       "icon-size": ["interpolate", ["linear"], ["zoom"], 8, 0.7, 13, 1, 16, 1.25],
@@ -428,8 +438,8 @@ export default function MapViewport(props: MapViewportProps) {
       const p = latest.current;
       // Placing a Location Compare area takes precedence over selecting markers.
       if (p.mode === "compare" && p.pickMode) return p.onPick({ lat: e.lngLat.lat, lon: e.lngLat.lng });
-      if (f?.layer.id === "cell-clusters") {
-        (map.getSource("cells") as GeoJSONSource).getClusterExpansionZoom(f.properties.cluster_id as number)
+      if (f?.layer.id === "cell-clusters" || f?.layer.id === "structure-clusters") {
+        (map.getSource(f.source) as GeoJSONSource).getClusterExpansionZoom(f.properties.cluster_id as number)
           .then((z) => map.easeTo({ center: (f.geometry as GeoJSON.Point).coordinates as [number, number], zoom: z + 0.25, duration: 320 }));
         return;
       }
@@ -453,7 +463,7 @@ export default function MapViewport(props: MapViewportProps) {
       map.on("mousemove", l, (e) => {
         map.getCanvas().style.cursor = "pointer";
         const f = e.features?.[0];
-        if (!f || f.id === undefined || l === "cell-clusters") { clearHover(); return; }
+        if (!f || f.id === undefined || (l === "cell-clusters" || l === "structure-clusters")) { clearHover(); return; }
         if (hovered?.id === f.id) return;
         clearHover();
         hovered = { source: f.source, id: f.id };

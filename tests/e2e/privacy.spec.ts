@@ -11,7 +11,7 @@ test("location never appears in any URL write, including while returning to the 
     const orig = history.replaceState.bind(history);
     history.replaceState = (d, u, url) => { w.__urls.push(String(url)); return orig(d, u, url); };
   });
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await page.getByTestId("locate").click();
   await expect(page.getByTestId("loc-outside")).toBeVisible();
@@ -44,7 +44,7 @@ test("device-centred scans stay out of URLs, saved comparisons and external base
   });
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation(position);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await expect.poll(() => external.some((url) => url.includes("/audit/"))).toBe(true);
   await idle(page);

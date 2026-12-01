@@ -82,7 +82,7 @@ export function SearchControl({ records, onChoose, compact }: { records: SignalR
 
 export const KIND_LABELS: Record<string, string> = {
   communication_tower: "Communication tower", communication_mast: "Communication mast",
-  telecom_facility: "Telecom facility", other_tagged: "Tagged telecom equipment",
+  telecom_facility: "Telecom facility", other_tagged: "Tagged telecom equipment", telecom_cable_or_line: "Telecom cable or line",
 };
 export const kindLabel = (k: string | null) => (k ? KIND_LABELS[k] ?? k : "Mapped structure");
 

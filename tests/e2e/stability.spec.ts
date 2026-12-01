@@ -9,7 +9,7 @@ async function gotoStability(page: Page, fixture = "steady") {
   await page.addInitScript((f) => { (window as unknown as { __SIGNAL_TEST_STAB: string }).__SIGNAL_TEST_STAB = f; }, fixture);
   await page.addInitScript(mockProviderScript);
   await page.addInitScript(mockProbeScript);
-  await page.goto("/?w=diagnose");
+  await page.goto("/regional?w=diagnose");
   await expect(page.getByTestId("diagnose")).toBeVisible();
   await page.getByTestId("diag-mode").getByRole("radio", { name: "Stability monitor" }).click();
   await expect(page.getByTestId("diagnose")).toHaveAttribute("data-mode", "stability");

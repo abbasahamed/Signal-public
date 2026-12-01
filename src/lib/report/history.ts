@@ -123,6 +123,7 @@ export function summarise(p: EvidenceSnapshot | Passport): string {
     case "location-compare": return `${p.a.spec.label}: ${fmt(p.a.records)} · ${p.b.spec.label}: ${fmt(p.b.records)} records, ${p.records.both} in both`;
     case "route": return `${fmt(p.lengthM / 1000, 2)} km, ${fmt(p.records)} records in a ${fmt(p.halfWidthM / 1000, 1)} km corridor, ${p.segments.length} segments`;
     case "density": return `${fmt(p.records)} records in ${p.cellsWithRecords} cells (${p.size === 1 ? "0.01°" : "0.02°"})`;
+    case "spatial-availability": return `${p.datasets.length} datasets checked · India spatial data`;
     case "dossier": return `${p.dossier.sources.length} sources described for ${p.dossier.selection}`;
   }
 }

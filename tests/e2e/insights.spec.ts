@@ -28,7 +28,7 @@ const distToPath = (p: P, pts: P[]) => {
 const ROUTE = [{ lat: 12.795, lon: 80.02 }, { lat: 12.82, lon: 80.04 }, { lat: 12.845, lon: 80.065 }];
 
 async function gotoInsights(page: Page, query = "") {
-  await page.goto(`/?w=insights${query}`);
+  await page.goto(`/regional?w=insights${query}`);
   await waitForMap(page);
   await expect(page.getByTestId("insights")).toBeVisible();
 }
@@ -56,7 +56,7 @@ async function addByCoordinates(page: Page, pts: P[]) {
 }
 
 test("navigation: Insights opens in route mode, ready to draw; nothing is analysed yet", async ({ page, isMobile }) => {
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await page.getByTestId(isMobile ? "nav-bottom-insights" : "nav-top-insights").click();
   await expect(page.getByTestId(isMobile ? "nav-bottom-insights" : "nav-top-insights")).toHaveAttribute("aria-current", "page");
@@ -266,7 +266,7 @@ test.describe("WebGL unavailable", () => {
     });
   });
   test("route and density stay fully usable as tables", async ({ page }) => {
-    await page.goto("/?w=insights");
+    await page.goto("/regional?w=insights");
     await expect(page.getByTestId("map-fallback")).toBeVisible();
     await openPanel(page);
     await expect(page.getByTestId("route-status")).toContainText("Enter coordinates");

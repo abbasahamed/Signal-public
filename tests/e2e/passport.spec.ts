@@ -9,7 +9,7 @@ const ROUTE = "12.795,80.02;12.82,80.04;12.845,80.065";
 const LOC = "&la=12.82,80.04,2000&na=Potheri&lb=12.84,80.06,2000";
 
 async function addRoute(page: Page) {
-  await page.goto(`/?w=insights&route=${ROUTE}`);
+  await page.goto(`/regional?w=insights&route=${ROUTE}`);
   await waitForMap(page);
   await openPanel(page);
   await page.getByTestId("route-actions-add").click();
@@ -22,13 +22,13 @@ async function downloadText(page: Page, click: () => Promise<void>) {
 }
 
 test("Passport from real geographic analyses: preview, rename, select sections", async ({ page }) => {
-  await page.goto(`/?w=compare&cm=loc${LOC}`);
+  await page.goto(`/regional?w=compare&cm=loc${LOC}`);
   await waitForMap(page);
   await openPanel(page);
   await page.getByTestId("loc-actions-add").click();
   await page.keyboard.press("Escape");
   await page.getByTestId(`nav-${page.viewportSize()!.width < 900 ? "bottom" : "top"}-insights`).click();
-  await page.goto(`/?w=insights&route=${ROUTE}`); // new page: draft is per tab, so add again in this tab
+  await page.goto(`/regional?w=insights&route=${ROUTE}`); // new page: draft is per tab, so add again in this tab
   await waitForMap(page);
   await openPanel(page);
   await page.getByTestId("route-actions-add").click();
@@ -55,7 +55,7 @@ test("Passport from real geographic analyses: preview, rename, select sections",
 
 test("measurement fixtures: save test, add test and readiness, TEST DATA labelled", async ({ page }) => {
   await page.addInitScript(mockProviderScript);
-  await page.goto("/?w=diagnose");
+  await page.goto("/regional?w=diagnose");
   await page.getByTestId("diag-start").click();
   await expect(page.getByTestId("diag-status")).toHaveAttribute("data-phase", "completed");
   await page.getByTestId("diag-actions-save").click();
@@ -104,7 +104,7 @@ test("history: save, persist across reload, reopen, delete and clear with confir
 });
 
 test("exports: JSON and CSV; location exclusion removes selected coordinates and labels", async ({ page }) => {
-  await page.goto(`/?w=compare&cm=loc${LOC}`);
+  await page.goto(`/regional?w=compare&cm=loc${LOC}`);
   await waitForMap(page);
   await openPanel(page);
   await page.getByTestId("loc-actions-add").click();
@@ -193,7 +193,7 @@ test("mobile: controls and preview are usable without horizontal scrolling", asy
 test("privacy: a scan around the device location never stores that position", async ({ page, context }) => {
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation({ latitude: 12.8234, longitude: 80.0456 });
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await page.getByTestId("locate").click();
   await page.getByTestId("loc-scan").click();
@@ -218,7 +218,7 @@ test.describe("WebGL unavailable", () => {
     });
   });
   test("history and Passport work without the map", async ({ page }) => {
-    await page.goto(`/?w=insights&route=${ROUTE}`);
+    await page.goto(`/regional?w=insights&route=${ROUTE}`);
     await expect(page.getByTestId("map-fallback")).toBeVisible();
     await openPanel(page);
     await page.getByTestId("route-actions-add").click();
@@ -232,14 +232,14 @@ test.describe("WebGL unavailable", () => {
 
 test("reduced motion: the report workspace opens without animation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await openPassport(page);
   expect(await page.getByTestId("passport").evaluate((el) => el.getAnimations().length)).toBe(0);
 });
 
 test("the Passport traps keyboard focus and excludes free text from the print and JSON views", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/regional");
   await openPassport(page);
   const title = page.getByTestId("pp-title-input");
   await title.fill("Private place label");

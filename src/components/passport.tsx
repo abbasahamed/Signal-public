@@ -26,7 +26,7 @@ export const emptyDraft = (): PassportDraft => ({
 });
 const KIND_LABEL: Record<string, string> = {
   throughput: "Connection test", stability: "Stability session", readiness: "Activity readiness", scan: "Area Scan", "network-compare": "Network comparison",
-  "location-compare": "Location comparison", route: "Route analysis", density: "Density analysis", dossier: "Data confidence", passport: "Connectivity Passport", analysis: "Analysis",
+  "location-compare": "Location comparison", route: "Route analysis", density: "Density analysis", dossier: "Data confidence", "spatial-availability": "India spatial data", passport: "Connectivity Passport", analysis: "Analysis",
 };
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });

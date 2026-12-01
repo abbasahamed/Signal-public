@@ -45,7 +45,7 @@ const nav = (page: Page, d: string) => page.getByTestId(`nav-${page.viewportSize
 test("location is requested only on explicit action; the marker shows the real position and accuracy ring", async ({ page, context }) => {
   const external = await audit(page);
   await grant(context);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await idle(page);
   expect(await page.evaluate(() => (window as unknown as { __geo: number }).__geo)).toBe(0);
@@ -81,7 +81,7 @@ test("location is requested only on explicit action; the marker shows the real p
 test("recentre, workspace switching, theme change and Scan Around Me keep the marker and leak nothing", async ({ page, context }) => {
   const external = await audit(page);
   await grant(context);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await page.getByTestId("locate").click();
   await expect(page.getByTestId("loc-inside")).toBeVisible();
@@ -94,7 +94,7 @@ test("recentre, workspace switching, theme change and Scan Around Me keep the ma
   await setTheme(page, "Dark");
   await page.waitForFunction(() => !!window.__signal!.map.getLayer("me-accuracy-fill") && window.__signal!.map.isStyleLoaded());
   await expect(page.getByTestId("me-marker")).toBeVisible();
-  expect((await meFeatures(page)).point).not.toBeNull();
+  await expect.poll(async () => (await meFeatures(page)).point).not.toBeNull();
   await openPanel(page);
   await page.getByTestId("loc-scan").click();
   await expect(page.getByTestId("scan-result")).toBeVisible();
@@ -115,7 +115,7 @@ test("recentre, workspace switching, theme change and Scan Around Me keep the ma
 test("continuous updates only when switched on; the watcher is cleared on stop and clear", async ({ page, context }) => {
   await audit(page);
   await grant(context);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await page.getByTestId("locate").click();
   await expect(page.getByTestId("loc-inside")).toBeVisible();
@@ -138,7 +138,7 @@ test("an old fix is labelled as possibly out of date", async ({ page }) => {
   await page.addInitScript(() => {
     navigator.geolocation.getCurrentPosition = (ok) => setTimeout(() => ok({ coords: { latitude: 12.8234, longitude: 80.0456, accuracy: 30, altitude: null, altitudeAccuracy: null, heading: null, speed: null, toJSON: () => ({}) }, timestamp: Date.now() - 5 * 60_000, toJSON: () => ({}) } as GeolocationPosition), 20);
   });
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await page.getByTestId("locate").click();
   await expect(page.getByTestId("loc-stale")).toBeVisible();
@@ -149,7 +149,7 @@ test("denied and unavailable locations are stated honestly and show no marker", 
     let n = 0;
     navigator.geolocation.getCurrentPosition = (_ok, err) => setTimeout(() => err?.({ code: n++ === 0 ? 1 : 2, message: "", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError), 20);
   });
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await page.getByTestId("locate").click();
   await expect(page.getByTestId("loc-denied")).toBeVisible();
@@ -163,7 +163,7 @@ test("denied and unavailable locations are stated honestly and show no marker", 
 });
 
 test("brand-first operators with historical assignee disclosure, filters, search and compare counts", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   const expected = await page.evaluate(([B, D]) => {
     const c = window.__signal!.allRecords().filter((r) => r.recordType === "estimated_cell");
@@ -189,7 +189,7 @@ test("brand-first operators with historical assignee disclosure, filters, search
   await page.getByTestId("search").fill("405-869");
   await expect(page.getByRole("option").first()).toContainText("Jio");
   // Compare by brand, counts against the independent mapping
-  await page.goto("/?w=compare");
+  await page.goto("/regional?w=compare");
   await waitForMap(page);
   await openPanel(page);
   await page.getByTestId("compare-a").selectOption({ value: "Airtel" });
@@ -206,7 +206,7 @@ test("brand-first operators with historical assignee disclosure, filters, search
 });
 
 test("exports carry brand names; CSV header names the operator", async ({ page }) => {
-  await page.goto("/?w=compare");
+  await page.goto("/regional?w=compare");
   await waitForMap(page);
   await openPanel(page);
   await page.getByTestId("cmp-actions-add").click();
@@ -222,11 +222,11 @@ test("mobile: locate, marker and Scan Around Me", async ({ page, context, isMobi
   test.skip(!isMobile, "Mobile only");
   await audit(page);
   await grant(context);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await page.getByTestId("locate").click();
   await expect(page.getByTestId("loc-inside")).toBeVisible();
-  expect((await meFeatures(page)).point).not.toBeNull();
+  await expect.poll(async () => (await meFeatures(page)).point).not.toBeNull();
   await openPanel(page);
   await page.getByTestId("loc-scan").click();
   await expect(page.getByTestId("scan-result")).toBeVisible();
@@ -237,7 +237,7 @@ test("mobile: locate, marker and Scan Around Me", async ({ page, context, isMobi
 test("no location yet: a labelled Locate me action, and manual scans offer it instead of omitting it silently", async ({ page, context }) => {
   await audit(page);
   await grant(context);
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await expect(page.getByTestId("locate-me")).toHaveText(/Locate me/);
   await expect(page.getByTestId("me-marker")).toHaveCount(0);
@@ -260,7 +260,7 @@ test("no location yet: a labelled Locate me action, and manual scans offer it in
 });
 
 test("operator labels on the map: brand names with counts; mixed groups show every operator", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await page.evaluate(() => window.__signal!.map.jumpTo({ center: [80.04, 12.82], zoom: 13.6 }));
   await idle(page);
@@ -297,7 +297,7 @@ test("operator labels on the map: brand names with counts; mixed groups show eve
 });
 
 test("major operator filter: Jio, Airtel, Vi, BSNL and other; links keep it", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await openPanel(page);
   await page.getByTestId("major-filter").getByRole("radio", { name: "Jio" }).click();
@@ -310,12 +310,12 @@ test("major operator filter: Jio, Airtel, Vi, BSNL and other; links keep it", as
   await expect.poll(() => page.getByTestId("op-label").count()).toBeGreaterThan(0);
   // Labels refresh on the next source update after the filter; wait for them to settle (same condition).
   await expect.poll(async () => (await page.getByTestId("op-label").allInnerTexts()).every((t) => /^Jio \d+$/.test(t.trim()))).toBe(true);
-  await page.goto("/?mo=vi");
+  await page.goto("/regional?mo=vi");
   await waitForMap(page);
   const vi = await page.evaluate(() => [...new Set(window.__signal!.records().filter((r) => r.recordType === "estimated_cell").map((r) => `${r.mcc}-${r.mnc}`))].sort());
   expect(vi).toEqual(["404-43", "404-84", "405-852"]);
   // Links from earlier releases still resolve
-  await page.goto("/?w=compare&a=Unknown+operator+(405-869)&b=Hutch%2FVodafone+(legacy)");
+  await page.goto("/regional?w=compare&a=Unknown+operator+(405-869)&b=Hutch%2FVodafone+(legacy)");
   await waitForMap(page);
   await openPanel(page);
   await expect(page.getByTestId("compare-a")).toHaveValue("Jio");

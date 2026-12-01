@@ -7,7 +7,7 @@ import { mockProviderScript } from "./mock-provider";
 async function gotoDiagnose(page: Page, mode = "complete") {
   await page.addInitScript((m) => { (window as unknown as { __SIGNAL_TEST_MODE: string }).__SIGNAL_TEST_MODE = m; }, mode);
   await page.addInitScript(mockProviderScript);
-  await page.goto("/?w=diagnose");
+  await page.goto("/regional?w=diagnose");
   await expect(page.getByTestId("diagnose")).toBeVisible();
 }
 const status = (page: Page) => page.getByTestId("diag-status");
@@ -16,7 +16,7 @@ const setMode = (page: Page, m: string) => page.evaluate((x) => { (window as unk
 test("navigation reaches Diagnose with the map hidden; default config keeps throughput off, nothing transferred", async ({ page, isMobile }) => {
   let speedRequests = 0;
   await page.route("**/speed.cloudflare.com/**", (r) => { speedRequests++; return r.abort(); });
-  await page.goto("/");
+  await page.goto("/regional");
   await page.getByTestId(isMobile ? "nav-bottom-diagnose" : "nav-top-diagnose").click();
   await expect(page.getByTestId("diagnose")).toBeVisible();
   await expect(page.getByTestId(isMobile ? "nav-bottom-diagnose" : "nav-top-diagnose")).toHaveAttribute("aria-current", "page");

@@ -1,5 +1,8 @@
 "use client";
 
+import { loadIndiaOverview } from "@/lib/india-overview";
+import { INDIA } from "@/lib/regions";
+import { NationalData } from "@/components/national-data";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { ChevronDown, Crosshair, FileText, Link2, Radio } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -49,6 +52,7 @@ const RADIUS_PRESETS = [1000, 2000, 5000, 10000];
 type View = { kind: "overview" } | { kind: "group"; key: string } | { kind: "record"; id: string; from?: string } | { kind: "scan" };
 
 export default function Explore({ regionId }: { regionId: string }) {
+  const national = regionId === INDIA.id;
   const { preference, resolved, setPreference } = useTheme();
   const isSheet = useMediaQuery("(max-width: 899px)");
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -63,6 +67,11 @@ export default function Explore({ regionId }: { regionId: string }) {
   useEffect(() => {
     const request = new AbortController();
     (async () => {
+      if (national) {
+        const result = await loadIndiaOverview(AbortSignal.any([request.signal, AbortSignal.timeout(30_000)]), attempt > 0);
+        if (!request.signal.aborted) { setManifest(result.manifest); setRecords(result.records); setStatus("ready"); }
+        return;
+      }
       const base = `/data/${regionId}`;
       const mRes = await fetch(`${base}/manifest.json`, { signal: request.signal });
       if (!mRes.ok) throw new Error(`Manifest request failed (HTTP ${mRes.status})`);
@@ -79,11 +88,12 @@ export default function Explore({ regionId }: { regionId: string }) {
       if (!request.signal.aborted) { setManifest(m); setRecords(all); setStatus("ready"); }
     })().catch((e: Error) => { if (!request.signal.aborted) { setError(e.message); setStatus("error"); } });
     return () => request.abort();
-  }, [regionId, attempt]);
+  }, [regionId, attempt, national]);
 
   const cellLayer = manifest?.layers.find((l) => l.source === "opencellid") ?? null;
   const osmLayer = manifest?.layers.find((l) => l.source === "openstreetmap") ?? null;
   const scopeBbox: BBox | null = cellLayer?.scope?.bbox ?? null;
+  const structureScope = national ? osmLayer?.scope?.bbox ?? INDIA.bbox : null;
   const cellsAll = useMemo(() => records.filter((r) => r.recordType === "estimated_cell"), [records]);
   const structuresAll = useMemo(() => records.filter((r) => r.recordType === "mapped_infrastructure"), [records]);
   const roundedCells = useMemo(() => cellsAll.some((r) => r.uncertainty.coordinatePrecisionDecimals !== null && r.uncertainty.coordinatePrecisionDecimals <= 2), [cellsAll]);
@@ -216,6 +226,7 @@ export default function Explore({ regionId }: { regionId: string }) {
       me,
       cells: cellHits, structures: structHits, cellLocations: new Set(cellHits.map((h) => coordKey(h.record.lat, h.record.lon))).size,
       scope: scopeBbox ? scanScopeStatus(scan.centre, r, scopeBbox) : null,
+      structureScope: structureScope ? scanScopeStatus(scan.centre, r, structureScope) : null,
       cellsVisible: visible.cells, structuresVisible: visible.structures, filtersActive,
       nearestGroups: groups.map((g) => ({ group: g, distanceM: distanceMeters(scan.centre, g) })).filter((x) => x.distanceM <= r).sort((a, b) => a.distanceM - b.distanceM).slice(0, 5),
     };
@@ -229,17 +240,21 @@ export default function Explore({ regionId }: { regionId: string }) {
   const routeErrors = validateRoute(waypoints).errors;
   const routeOk = routeErrors.length === 0;
   // Memoised by the React Compiler on its inputs (path, corridor, filters, data): camera moves and drags don't recompute it.
-  const analysis = !editing && routeOk ? analyseRoute({ waypoints, halfWidthM: hw, groups: insGroups, structures: structuresAll, scopeBbox, operatorOf: operatorLabel }) : null;
+  const analysis = !editing && routeOk ? analyseRoute({ waypoints, halfWidthM: hw, groups: insGroups, structures: structuresAll, scopeBbox, structureScope, operatorOf: operatorLabel }) : null;
   const routeError = !editing && waypoints.length > 0 && !routeOk
     ? routeErrors.includes("too_few") ? "A path needs at least two waypoints. Edit the path to add more."
       : routeErrors.includes("too_many") ? `A path can have at most ${ROUTE_LIMITS.maxWaypoints} waypoints.`
       : routeErrors.includes("zero_length") ? "A path needs at least two distinct positions. Edit or move a waypoint."
       : routeErrors.includes("too_long") ? `Paths are limited to ${ROUTE_LIMITS.maxLengthM / 1000} km.` : "One or more waypoints have invalid coordinates."
     : null;
-  const densityCells = densityGrid(insCells, { size: gridSize, scopeBbox, operatorOf: operatorLabel });
+  const [densitySource, setDensitySource] = useState<"structures" | "cells">(national ? "structures" : "cells");
+  const mappedDensity = national && densitySource === "structures";
+  const densityCells = !inInsights || insMode !== "density" ? [] : mappedDensity
+    ? densityGrid(structuresAll, { size: gridSize, scopeBbox: structureScope, enumerateEmpty: false, operatorOf: (r) => r.infrastructureKind ?? "unknown" })
+    : densityGrid(insCells, { size: gridSize, scopeBbox, operatorOf: operatorLabel });
   const insightsGeo = (() => {
     if (!inInsights) return null;
-    const mask = outsideMask(scopeBbox);
+    const mask = inInsights && insMode === "density" && mappedDensity ? undefined : outsideMask(scopeBbox);
     const lat = waypoints.length ? waypoints.reduce((a, p) => a + p.lat, 0) / waypoints.length : 12.82;
     if (insMode === "route") return { kind: "route" as const, editing, halfWidthM: hw, lat, mask, ...routeGeo(waypoints, analysis, selSeg) };
     return {
@@ -276,7 +291,7 @@ export default function Explore({ regionId }: { regionId: string }) {
   const comparison = compareOperators(cellsAll, cmpAKey, cmpBKey, { scan: cmpScanOn && scan ? { centre: scan.centre, radiusM: cmpRadius } : null, scopeBbox });
   const inLocCompare = workspace === "compare" && cmpMode === "location";
   const locMinRadius = roundedCells ? 1000 : 250;
-  const locResult = areaA && areaB ? compareLocations(areaA, areaB, cellsAll, structuresAll, scopeBbox, operatorLabel) : null;
+  const locResult = areaA && areaB ? compareLocations(areaA, areaB, cellsAll, structuresAll, scopeBbox, operatorLabel, undefined, structureScope) : null;
   const locLocations = locResult?.locations ?? [];
   const setArea = (side: "a" | "b", spec: AreaSpec | null) => {
     if (!spec) { (side === "a" ? setAreaA : setAreaB)(null); return; }
@@ -362,11 +377,12 @@ export default function Explore({ regionId }: { regionId: string }) {
   const motionMs = (ms: number) => (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : ms);
 
   const fitScope = () => {
-    const b = scopeBbox ?? cellLayer?.dataBbox ?? manifest?.region.bbox;
+    const b = national ? INDIA.bbox : scopeBbox ?? cellLayer?.dataBbox ?? manifest?.region.bbox;
     const map = mapRef.current;
     if (!b || !map) return;
     const bounds: [[number, number], [number, number]] = [[b[0], b[1]], [b[2], b[3]]];
-    const padding = isSheet ? { top: 80, bottom: 200, left: 24, right: 24 } : { top: 48, bottom: 48, left: 48, right: 48 };
+    const padding = national ? (isSheet ? { top: 54, bottom: 170, left: 20, right: 20 } : { top: 46, bottom: 46, left: 46, right: 46 }) :
+      isSheet ? { top: 80, bottom: 200, left: 24, right: 24 } : { top: 48, bottom: 48, left: 48, right: 48 };
     map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); // MapLibre adds any padding left by an earlier camera move
     if (privateCamera.current || locationSensitive) {
       // Jump (no animation through the device area) before the online basemap is allowed back.
@@ -384,7 +400,7 @@ export default function Explore({ regionId }: { regionId: string }) {
     const c = mapRef.current?.getCenter();
     if (c) return { lat: c.lat, lon: c.lng };
     if (camera) return { lat: camera.lat, lon: camera.lon };
-    const b = scopeBbox ?? manifest?.region.bbox;
+    const b = national ? INDIA.bbox : scopeBbox ?? manifest?.region.bbox;
     return b ? { lat: (b[1] + b[3]) / 2, lon: (b[0] + b[2]) / 2 } : { lat: 12.82, lon: 80.04 };
   };
   const scanHere = () => runScan(mapCentre(), radiusM, locationSensitive ? "location" : undefined);
@@ -551,10 +567,11 @@ export default function Explore({ regionId }: { regionId: string }) {
   const overview = (
     <div className="view" data-testid="overview">
       <header className="overview-head">
-        <p className="view-eyebrow" data-testid="study-eyebrow">Cellular study area</p>
-        <h1 className="overview-title">{manifest ? "Kattankulathur" : status === "error" ? "Dataset unavailable" : "Loading region"}</h1>
-        {manifest && <p className="overview-place" data-testid="study-place">Chengalpattu, Tamil Nadu</p>}
-        {!me && <p className="overview-sub" data-testid="study-sub">Opens on the ~{scopeArea ? Math.round(scopeArea) : 55} km² cellular study area, not on your location. Structures span Chennai–Chengalpattu.</p>}
+        <p className="view-eyebrow" data-testid="study-eyebrow">{national ? "Telecom infrastructure" : "Cellular study area"}</p>
+        <h1 className="overview-title">{manifest ? (national ? "India" : "Kattankulathur") : status === "error" ? "Dataset unavailable" : "Loading region"}</h1>
+        {manifest && <p className="overview-place" data-testid="study-place">{national ? "Nationwide OpenStreetMap extract" : "Chengalpattu, Tamil Nadu"}</p>}
+        {national ? <p className="overview-sub" data-testid="study-sub">Mapped telecom infrastructure across India. Cellular observations are available only for Kattankulathur.</p>
+          : !me && <p className="overview-sub" data-testid="study-sub">Opens on the ~{scopeArea ? Math.round(scopeArea) : 55} km² cellular study area, not on your location. Structures span Chennai–Chengalpattu.</p>}
       </header>
       {status === "loading" && <LoadingState label="Loading dataset" testId="loading" />}
       {status === "error" && <ErrorState title="Couldn’t load the dataset" message={error ?? ""} onRetry={() => { setStatus("loading"); setError(null); setAttempt((a) => a + 1); }} testId="error" />}
@@ -562,12 +579,21 @@ export default function Explore({ regionId }: { regionId: string }) {
       {status === "ready" && records.length > 0 && (
         <>
           <section className="figures" data-testid="record-count" aria-label="Totals">
+            {national ? <>
+              <Metric hero label={kind !== "all" ? "filtered OSM features" : "mapped telecom features"} value={structures.length} testId="metric-structures" />
+              <div className="figures-secondary">
+                <Metric label="Kattankulathur cell records" value={cells.length} testId="metric-cells" />
+                <Metric label="regional reported coordinates" value={groups.length} testId="metric-locations" />
+              </div>
+            </> : <>
             <Metric hero label={filtersActive ? `cell records, of ${cellsAll.length.toLocaleString("en-IN")}` : "cell records"} value={cells.length} testId="metric-cells" />
             <div className="figures-secondary">
               <Metric label="reported coordinates" value={groups.length} testId="metric-locations" />
               <Metric label={kind !== "all" ? `mapped structures, of ${structuresAll.length}` : "mapped structures"} value={structures.length} testId="metric-structures" />
             </div>
+            </>}
           </section>
+          {national && <p className="field-hint" data-testid="national-cell-unavailable">Nationwide cellular data unavailable. <Link className="link-btn" href="/regional">Open the Kattankulathur study</Link></p>}
           <p className="subline note">Open, crowdsourced records. Not coverage or signal.{" "}
             <button type="button" className="link-btn" onClick={() => setAboutOpen(true)} data-testid="limitations-link">About the data</button>
             {" · "}<span className="num" data-testid="build-tag" title="Release version and build">v{BUILD.version} · {BUILD.commit}</span>
@@ -670,8 +696,8 @@ export default function Explore({ regionId }: { regionId: string }) {
       <header className="overview-head ins-head">
         <h1 className="overview-title">Insights</h1>
         <SegmentedControl label="Analysis" value={insMode} onChange={(v) => setInsMode(v as InsightsMode)} testId="ins-mode"
-          options={[{ value: "route", label: "Route" }, { value: "density", label: "Recorded-cell density" }]} />
-        <h2 className="sr-only">{insMode === "route" ? "Route intelligence" : "Recorded-cell density"}</h2>
+          options={[{ value: "route", label: "Route" }, { value: "density", label: national ? "Density" : "Recorded-cell density" }]} />
+        <h2 className="sr-only">{insMode === "route" ? "Route intelligence" : national ? "Density analysis" : "Recorded-cell density"}</h2>
       </header>
       {insMode === "route" ? (
         <RoutePanel waypoints={waypoints} editing={editing} halfWidthM={hw} minHalfWidthM={roundedCells ? ROUTE_LIMITS.minHalfWidthRoundedM : ROUTE_LIMITS.minHalfWidthM}
@@ -685,10 +711,13 @@ export default function Explore({ regionId }: { regionId: string }) {
           onSetWaypoints={(pts) => { setWaypoints(pts); setSelSeg(null); }}
           actions={analysis ? <EvidenceActions testId="route-actions" saveLabel="Save analysis" onAdd={addToPassport} onSave={saveToHistory} make={() => snapRoute(waypoints, analysis, { now: new Date() })} /> : undefined} />
       ) : (
-        <DensityPanel cells={densityCells} size={gridSize} selected={selCell} filters={insFilters} scopeAreaKm2={scopeArea}
+        <DensityPanel cells={densityCells} size={gridSize} selected={selCell} filters={insFilters} scopeAreaKm2={scopeArea} structureMode={mappedDensity}
+          sourceControl={national ? <SegmentedControl label="Density data" value={densitySource} testId="density-source"
+            onChange={(source) => { setDensitySource(source as typeof densitySource); setSelCell(null); }}
+            options={[{ value: "structures", label: "Mapped telecom" }, { value: "cells", label: "Regional cells" }]} /> : undefined}
           actions={<EvidenceActions testId="density-actions" saveLabel="Save analysis" onAdd={addToPassport} onSave={saveToHistory} make={() => {
             const withRecords = densityCells.filter((c) => c.records > 0);
-            return snapDensity({ size: gridSize, filters: { radio: insRadio, operator: insOp }, records: withRecords.reduce((a, c) => a + c.records, 0), cellsWithRecords: withRecords.length,
+            return snapDensity({ size: gridSize, ...(mappedDensity ? { source: "openstreetmap" as const } : {}), filters: mappedDensity ? { radio: "all", operator: "all" } : { radio: insRadio, operator: insOp }, records: withRecords.reduce((a, c) => a + c.records, 0), cellsWithRecords: withRecords.length,
               emptyInScope: densityCells.filter((c) => c.records === 0 && c.coverage !== "outside").length,
               cells: withRecords.map((c) => ({ id: c.id, centre: c.centre, records: c.records, coordinates: c.coordinates, coverage: c.coverage })), selected: selCell }, { now: new Date() });
           }} />}
@@ -702,7 +731,7 @@ export default function Explore({ regionId }: { regionId: string }) {
           const c = selCell ? densityCells.find((x) => x.id === selCell) : null;
           const inCell = (r: SignalRecord) => !!c && r.lon >= c.bounds[0] && r.lon < c.bounds[2] && r.lat >= c.bounds[1] && r.lat < c.bounds[3];
           setEvidence({ title: "Data confidence", selections: [c ? {
-            label: `Grid cell ${c.centre.lat.toFixed(3)}, ${c.centre.lon.toFixed(3)}`, scope: c.coverage, scopeShare: null, inRegion: true,
+            label: `Grid cell ${c.centre.lat.toFixed(3)}, ${c.centre.lon.toFixed(3)}`, scope: mappedDensity && scopeBbox ? scanScopeStatus(c.centre, 1, scopeBbox) : c.coverage, scopeShare: null, inRegion: true,
             cells: insCells.filter(inCell), structures: structuresAll.filter(inCell) } : datasetSelection("Whole dataset")] });
         }
       }}>Data confidence</button></p>
@@ -738,7 +767,7 @@ export default function Explore({ regionId }: { regionId: string }) {
   );
   const notice = (
     <div className="notice-slot">
-      <LocationNotice status={locStatus} inside={meInside} distanceKm={meDistanceKm}
+      <LocationNotice status={locStatus} inside={meInside} distanceKm={meDistanceKm} canScanOutside={national}
         onlineMap={onlineMap} onOnlineMap={chooseOnlineMap} localMap={localMap} streetDetail={me && localMap === "ready" ? hasStreetDetail(me.lat, me.lon) : null}
         position={me} stale={!!me && !watching && isStale(me, clock)} watching={watching} onWatch={(on) => (on ? startWatching() : stopWatching())}
         onRecentre={() => me && centreOnMe(me)} mapAvailable={!mapUnavailable}
@@ -806,7 +835,8 @@ export default function Explore({ regionId }: { regionId: string }) {
             }}
             onUnavailable={(reason) => { setMapUnavailable(reason); setPickMode(false); mapRef.current = null; pauseBasemap.current = null; }}
             attribution={{ cells: cellLayer ? `<a href="https://opencellid.org" target="_blank" rel="noreferrer">© OpenCelliD</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> · filtered and normalised` : null, structures: osmLayer ? `<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a> ODbL` : null }}
-            initialView={{ center: [80.04, 12.82], zoom: isSheet ? 11.9 : 12.3 }}
+            clusterStructures={national}
+            initialView={national ? { center: INDIA.center, zoom: isSheet ? 3.1 : 3.8 } : { center: [80.04, 12.82], zoom: isSheet ? 11.9 : 12.3 }}
             onSelectGroup={selectGroup} onSelectRecord={(id) => selectRecord(id)} onPick={(p) => {
               if (inLocCompare && locPick) {
                 const prev = locPick === "a" ? areaA : areaB;
@@ -815,13 +845,17 @@ export default function Explore({ regionId }: { regionId: string }) {
                 if (isSheet && (locPick === "b" ? areaA : areaB)) setSheet("half");
                 return;
               }
-              runScan(p);
+              runScan(p, radiusM, locationSensitive ? "location" : undefined);
             }}
             onBasemapFailed={() => setBasemapFailed(true)}
             onReady={(m, pause) => {
               mapRef.current = m;
               pauseBasemap.current = pause;
               if (pendingView.current) m.jumpTo({ center: [pendingView.current.lon, pendingView.current.lat], zoom: pendingView.current.zoom });
+              else if (national && !locationSensitive) {
+                const [w, s, e, n] = INDIA.bbox;
+                m.fitBounds([[w, s], [e, n]], { duration: 0, padding: isSheet ? { top: 48, bottom: 150, left: 15, right: 15 } : 44 });
+              }
               window.__signal = { map: m, records: () => debugRef.current.visible, allRecords: () => debugRef.current.all };
             }}
           />
@@ -845,7 +879,7 @@ export default function Explore({ regionId }: { regionId: string }) {
           )}
           {!locationSensitive && !(me && locStatus === "ok") && (
             <span className="map-context" data-testid="map-context" data-source={fromLink ? "link" : "dataset"}>
-              {fromLink ? "Shared link view" : "Dataset study area"}<span className="map-context-sub"> · not your location</span>
+              {fromLink ? "Shared link view" : national ? "India dataset overview" : "Dataset study area"}<span className="map-context-sub"> · not your location</span>
             </span>
           )}
           </div>
@@ -889,6 +923,7 @@ export default function Explore({ regionId }: { regionId: string }) {
           {precision !== null && precision !== undefined && <li><b>Rounded positions.</b> Coordinates are reported to {precision} decimal places (0.01°), so {cellLayer?.recordCount.toLocaleString("en-IN")} records share {groupsAll.length} points. Area Scan uses a minimum radius of {MIN_RADIUS_ROUNDED_M / 1000} km.</li>}
           <li><b>Operators.</b> Each brand shows its evidence: official ITU E.212 assignment (2018), directory match (Jio, Vi legacy Idea) or historical lineage (Vodafone, Aircel, Tata Docomo, Reliance Communications). None confirms who operates a recorded cell today.</li>
           <li><b>No timestamps, signal strength or coverage.</b> The source provides none of these for these records. Signal never infers them.</li>
+          {national && <li><b>Nationwide cellular data is unavailable.</b> Kattankulathur observations retain their original collection boundary.</li>}
           {osmLayer && <li><b>Mapped structures.</b> {osmLayer.recordCount} OpenStreetMap features: towers, masts and telecom facilities (buildings, not radio sites). OSM snapshot {osmLayer.sourceSnapshotAt?.slice(0, 10) ?? "unknown"}.</li>}
         </ul>
         <h3 className="dialog-subtitle">Attribution</h3>
@@ -896,6 +931,7 @@ export default function Explore({ regionId }: { regionId: string }) {
           {manifest?.layers.map((l) => <li key={l.id}><a href={l.attribution.url} target="_blank" rel="noreferrer">{l.attribution.text}</a> · <a href={l.attribution.licenceUrl} target="_blank" rel="noreferrer">{l.licence}</a> · acquired {l.acquiredAt.slice(0, 10)}</li>)}
           <li>Basemap: <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a> © OpenMapTiles, data © OpenStreetMap contributors (ODbL). The offline map used near your location is a regional extract of the same data, served by Signal itself.</li>
         </ul>
+        <NationalData onAdd={addToPassport} />
         <p className="field-hint num" data-testid="app-version">Signal {BUILD.version} · build {BUILD.commit}</p>
       </AboutDialog>
       <PassportWorkspace open={ppOpen} tab={ppTab} onTab={setPpTab} onClose={closePassport} draft={draft} setDraft={setDraft} manifest={manifest}

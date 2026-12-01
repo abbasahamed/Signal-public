@@ -17,7 +17,7 @@ test.describe("responsive layout", () => {
   for (const s of SIZES) {
     test(`${s.name}: no overflow, primary controls reachable`, async ({ page }) => {
       await page.setViewportSize({ width: s.width, height: s.height });
-      await page.goto("/");
+      await page.goto("/regional");
       await waitForMap(page);
       const overflow = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, vw: window.innerWidth }));
       expect(overflow.doc).toBeLessThanOrEqual(overflow.vw);
@@ -42,7 +42,7 @@ test.describe("responsive layout", () => {
   }
   test("map attribution remains visible above a half-open tablet sheet", async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await page.getByTestId("sheet-handle").click();
     await expect(page.getByTestId("context-panel")).toHaveAttribute("data-sheet", "half");
@@ -57,7 +57,7 @@ test.describe("responsive layout", () => {
 test.describe("accessibility (axe, WCAG 2.2 AA rules)", () => {
   for (const theme of ["Light", "Dark"] as const) {
     test(`${theme} theme has no serious or critical violations`, async ({ page }) => {
-      await page.goto("/");
+      await page.goto("/regional");
       await waitForMap(page);
       await setTheme(page, theme);
       const res = await new AxeBuilder({ page })
@@ -70,7 +70,7 @@ test.describe("accessibility (axe, WCAG 2.2 AA rules)", () => {
   }
   test("reduced motion is honoured", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     const dur = await page.evaluate(() => getComputedStyle(document.querySelector(".segmented-thumb")!).transitionDuration);
     expect(dur).toBe("0.001s");

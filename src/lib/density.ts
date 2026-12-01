@@ -8,7 +8,7 @@
  *   size 1 → 0.01° cells (one reported coordinate each, ≈ 1.1 × 1.1 km here)
  *   size 2 → 0.02° cells (up to four reported coordinates each)
  */
-import { bboxAreaKm2 } from "./scope";
+import { bboxAreaKm2, boundsScopeStatus } from "./scope";
 import type { BBox, SignalRecord } from "./types";
 
 export type GridSize = 1 | 2;
@@ -37,25 +37,19 @@ const k = (deg: number) => Math.round(deg * 100);
 const edge = (i: number, size: GridSize) => (i * size - 0.5) / 100;
 const cellIndex = (deg: number, size: GridSize) => Math.floor((k(deg) + 0.5) / size);
 
-function coverageOf([w, s, e, n]: BBox, scope: BBox | null): Coverage {
-  if (!scope) return "outside";
-  const [W, S, E, N] = scope;
-  if (e <= W || w >= E || n <= S || s >= N) return "outside";
-  return w >= W && e <= E && s >= S && n <= N ? "inside" : "partial";
-}
-
-export function densityGrid(records: readonly SignalRecord[], opts: { size: GridSize; scopeBbox: BBox | null; operatorOf: (r: SignalRecord) => string }): DensityCell[] {
+export function densityGrid(records: readonly SignalRecord[], opts: { size: GridSize; scopeBbox: BBox | null; scopeRegions?: readonly BBox[]; enumerateEmpty?: boolean; operatorOf: (r: SignalRecord) => string }): DensityCell[] {
   const { size, scopeBbox } = opts;
+  const regions = opts.scopeRegions ?? (scopeBbox ? [scopeBbox] : []);
   const cells = new Map<string, DensityCell>();
   const make = (ix: number, iy: number): DensityCell => {
     const bounds: BBox = [edge(ix, size), edge(iy, size), edge(ix + 1, size), edge(iy + 1, size)];
     return {
       id: `${size}:${ix}:${iy}`, ix, iy, bounds, centre: { lat: (bounds[1] + bounds[3]) / 2, lon: (bounds[0] + bounds[2]) / 2 },
-      records: 0, coordinates: 0, radios: {}, operators: {}, coverage: coverageOf(bounds, scopeBbox), areaKm2: bboxAreaKm2(bounds), bin: 0,
+      records: 0, coordinates: 0, radios: {}, operators: {}, coverage: boundsScopeStatus(bounds, regions), areaKm2: bboxAreaKm2(bounds), bin: 0,
     };
   };
   // Every cell touching the collection area appears, including empty ones (0 is a finding inside the area).
-  if (scopeBbox) {
+  for (const scopeBbox of opts.enumerateEmpty === false ? [] : regions) {
     for (let ix = cellIndex(scopeBbox[0], size) - 1; ix <= cellIndex(scopeBbox[2], size) + 1; ix++)
       for (let iy = cellIndex(scopeBbox[1], size) - 1; iy <= cellIndex(scopeBbox[3], size) + 1; iy++) {
         const c = make(ix, iy);

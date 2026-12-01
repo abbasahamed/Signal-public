@@ -6,7 +6,7 @@
 import { coordKey } from "./aggregate";
 import { countBy, distanceMeters, isValidLatLon, recordsWithinRadius } from "./geo";
 import { ROUNDING_UNCERTAINTY_M } from "./route";
-import { scanScopeStatus, type ScopeStatus } from "./scope";
+import { pointInScope, scanRegionsStatus, type ScopeStatus } from "./scope";
 import type { BBox, SignalRecord } from "./types";
 
 export const AREA_LIMITS = { minRadiusM: 250, minRadiusRoundedM: 1_000, maxRadiusM: 10_000, maxLabel: 40 } as const;
@@ -39,7 +39,11 @@ export function lensAreaKm2(r1: number, r2: number, d: number): number {
 }
 
 /** Share of a circle's area inside a bbox, by a fixed 121 × 121 lattice in local metres (deterministic, ±1%). */
-export function shareInsideBBox(c: { lat: number; lon: number }, radiusM: number, [w, s, e, n]: BBox): number {
+export function shareInsideBBox(c: { lat: number; lon: number }, radiusM: number, box: BBox): number {
+  return shareInsideRegions(c, radiusM, [box]);
+}
+
+export function shareInsideRegions(c: { lat: number; lon: number }, radiusM: number, regions: readonly BBox[]): number {
   const N = 121;
   const mLat = 111_132.954, mLon = 111_319.49 * Math.cos((c.lat * Math.PI) / 180);
   let inCircle = 0, inBox = 0;
@@ -48,7 +52,7 @@ export function shareInsideBBox(c: { lat: number; lon: number }, radiusM: number
     if (x * x + y * y > radiusM * radiusM) continue;
     inCircle++;
     const lon = c.lon + x / mLon, lat = c.lat + y / mLat;
-    if (lon >= w && lon <= e && lat >= s && lat <= n) inBox++;
+    if (pointInScope({ lat, lon }, regions)) inBox++;
   }
   return inCircle ? inBox / inCircle : 0;
 }
@@ -62,6 +66,7 @@ export interface AreaResult {
   radios: Record<string, number>;
   operators: Record<string, number>;
   structures: number;
+  structureScope?: ScopeStatus;
   structureKinds: Record<string, number>;
   scope: ScopeStatus | null;
   /** Fraction (0–1) of the circle inside the dataset's collection bbox. */
@@ -74,11 +79,11 @@ export interface AreaResult {
   nearestM: number | null;
 }
 
-export function analyseArea(spec: AreaSpec, cells: readonly SignalRecord[], structures: readonly SignalRecord[], scopeBbox: BBox | null, operatorOf: (r: SignalRecord) => string): AreaResult {
+export function analyseArea(spec: AreaSpec, cells: readonly SignalRecord[], structures: readonly SignalRecord[], scopeBbox: BBox | null, operatorOf: (r: SignalRecord) => string, scopeRegions = scopeBbox ? [scopeBbox] : [], structureBounds?: BBox | null): AreaResult {
   const hits = recordsWithinRadius(cells, spec, spec.radiusM).map((h) => h.record);
   const sHits = recordsWithinRadius(structures, spec, spec.radiusM).map((h) => h.record);
   const areaKm2 = circleAreaKm2(spec.radiusM);
-  const scopeShare = scopeBbox ? shareInsideBBox(spec, spec.radiusM, scopeBbox) : null;
+  const scopeShare = scopeRegions.length ? shareInsideRegions(spec, spec.radiusM, scopeRegions) : null;
   const inScopeKm2 = scopeShare !== null ? areaKm2 * scopeShare : null;
   let nearestM: number | null = null;
   const edge = { inside: 0, outside: 0 };
@@ -95,8 +100,9 @@ export function analyseArea(spec: AreaSpec, cells: readonly SignalRecord[], stru
     radios: countBy(hits, (r) => r.radio),
     operators: countBy(hits, operatorOf),
     structures: sHits.length,
+    ...(structureBounds ? { structureScope: scanRegionsStatus(spec, spec.radiusM, [structureBounds]) } : {}),
     structureKinds: countBy(sHits, (r) => r.infrastructureKind),
-    scope: scopeBbox ? scanScopeStatus(spec, spec.radiusM, scopeBbox) : null,
+    scope: scopeRegions.length ? scanRegionsStatus(spec, spec.radiusM, scopeRegions) : null,
     scopeShare,
     perKm2InScope: inScopeKm2 && inScopeKm2 > 0.01 ? Math.round((hits.length / inScopeKm2) * 10) / 10 : null,
     edgeSensitive: edge,
@@ -119,9 +125,9 @@ export interface LocationComparison {
   locations: { key: string; lat: number; lon: number; a: number; b: number; kind: "a" | "b" | "shared" }[];
 }
 
-export function compareLocations(a: AreaSpec, b: AreaSpec, cells: readonly SignalRecord[], structures: readonly SignalRecord[], scopeBbox: BBox | null, operatorOf: (r: SignalRecord) => string): LocationComparison {
-  const A = analyseArea(a, cells, structures, scopeBbox, operatorOf);
-  const B = analyseArea(b, cells, structures, scopeBbox, operatorOf);
+export function compareLocations(a: AreaSpec, b: AreaSpec, cells: readonly SignalRecord[], structures: readonly SignalRecord[], scopeBbox: BBox | null, operatorOf: (r: SignalRecord) => string, scopeRegions?: BBox[], structureBounds?: BBox | null): LocationComparison {
+  const A = analyseArea(a, cells, structures, scopeBbox, operatorOf, scopeRegions, structureBounds);
+  const B = analyseArea(b, cells, structures, scopeBbox, operatorOf, scopeRegions, structureBounds);
   const d = distanceMeters(a, b);
   const sa = new Set(A.cellIds), sb = new Set(B.cellIds);
   const both = A.cellIds.filter((id) => sb.has(id)).length;

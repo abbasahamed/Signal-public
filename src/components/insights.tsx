@@ -169,8 +169,8 @@ export function RoutePanel(p: RouteProps) {
           <section className="figures" aria-label="Route summary" data-testid="route-summary">
             <Metric hero label="path length" value={fmtKm(a.lengthM)} testId="route-length" />
             <div className="figures-secondary">
-              <Metric label="cell records in corridor" value={a.records} testId="route-records" />
-              <Metric label="reported coordinates" value={a.coordinates} testId="route-coords" />
+              <Metric label="cell records in corridor" value={a.structureScope !== undefined && a.availability === "outside" ? "Unavailable" : a.records} testId="route-records" />
+              <Metric label="reported coordinates" value={a.structureScope !== undefined && a.availability === "outside" ? "—" : a.coordinates} testId="route-coords" />
             </div>
           </section>
           <p className="field-hint route-note" data-testid="route-note">Straight lines between your waypoints, not road navigation. Counts show where cell records were reported, not coverage or signal.</p>
@@ -206,9 +206,10 @@ export function RoutePanel(p: RouteProps) {
           )}
           <section className="scan-block" aria-labelledby="route-osm">
             <h3 id="route-osm" className="block-title"><span className="swatch swatch--structure" aria-hidden />Mapped structures in corridor</h3>
-            <p className="field-hint" data-testid="route-structures">{a.structures.length
+            <p className="field-hint" data-testid="route-structures">{a.structureScope === "outside" ? "Mapped telecom data is unavailable outside the OSM extract." : a.structures.length
               ? `${a.structures.length} OpenStreetMap ${a.structures.length === 1 ? "structure" : "structures"} (${[...new Set(a.structures.map((s) => kindLabel(s.record.infrastructureKind)))].join(", ")}). Counted separately from cell records.`
               : "No OpenStreetMap telecom structures within the corridor. Counted separately from cell records."}</p>
+            {a.structureScope === "partial" && <p className="field-hint">Only the corridor portion inside the OSM extract is counted.</p>}
           </section>
           {p.actions}
         </>
@@ -229,18 +230,20 @@ export interface DensityProps {
   cells: DensityCell[]; size: GridSize; selected: string | null; filters: Filters; scopeAreaKm2: number | null;
   onSize: (s: GridSize) => void; onSelect: (id: string | null) => void;
   actions?: ReactNode;
+  structureMode?: boolean;
+  sourceControl?: ReactNode;
 }
 const cellName = (c: DensityCell) => `${c.centre.lat.toFixed(3)}° N, ${c.centre.lon.toFixed(3)}° E`;
 const COVERAGE_TEXT = { inside: "Inside study area", partial: "Extends beyond study area", outside: "Outside study area" };
 
-export function DensityTable({ cells, selected, onSelect }: { cells: DensityCell[]; selected: string | null; onSelect: (id: string) => void }) {
+export function DensityTable({ cells, selected, onSelect, limit }: { cells: DensityCell[]; selected: string | null; onSelect: (id: string) => void; limit?: number }) {
   const sorted = [...cells].sort((a, b) => b.records - a.records || b.iy - a.iy || a.ix - b.ix);
   return (
     <table className="samples-table density-table num" data-testid="density-table">
       <caption className="sr-only">Grid cells by record count</caption>
       <thead><tr><th scope="col">Cell centre</th><th scope="col">Records</th><th scope="col">Coordinates</th><th scope="col">Area</th></tr></thead>
       <tbody>
-        {sorted.map((c) => (
+        {sorted.slice(0, limit ?? sorted.length).map((c) => (
           <tr key={c.id} aria-selected={c.id === selected} data-coverage={c.coverage}>
             <td><button type="button" className="link-btn" onClick={() => onSelect(c.id)}>{cellName(c)}</button>{c.coverage !== "inside" && <span className="cov-flag" title={COVERAGE_TEXT[c.coverage]}>{c.coverage === "partial" ? " ◐" : " ○"}</span>}</td>
             <td>{c.records}</td><td>{c.coordinates}</td><td>{c.areaKm2.toFixed(1)} km²</td>
@@ -258,27 +261,28 @@ export function DensityPanel(p: DensityProps) {
   const area = p.cells[0]?.areaKm2;
   return (
     <>
+      {p.sourceControl}
       <section className="figures" aria-label="Density summary" data-testid="density-summary">
-        <Metric hero label="cell records in grid" value={s.records} testId="density-records" />
+        <Metric hero label={p.structureMode ? "mapped telecom features in grid" : "cell records in grid"} value={s.records} testId="density-records" />
         <div className="figures-secondary">
           <Metric label={`${unit} cells with records`} value={s.cellsWithRecords} testId="density-cells" />
-          <Metric label="empty cells in study area" value={s.emptyInScope} testId="density-empty" />
+          {!p.structureMode && <Metric label="empty cells in study area" value={s.emptyInScope} testId="density-empty" />}
         </div>
       </section>
-      <p className="subline note">Counts of crowdsourced cell records per grid cell. Not signal strength, coverage, capacity or a count of towers.</p>
+      <p className="subline note">{p.structureMode ? "Counts of mapped OSM telecom features. The grid displays only cells containing records. Mapping completeness is unknown." : "Counts of crowdsourced cell records per grid cell. Not signal strength, coverage, capacity or a count of towers."}</p>
 
       <Section title="Grid" id="sec-grid">
         <SegmentedControl label="Grid cell size" value={String(p.size)} onChange={(v) => p.onSize(Number(v) as GridSize)} testId="grid-size"
           options={[{ value: "1", label: "0.01°" }, { value: "2", label: "0.02°" }]} />
-        <p className="field-hint num">One cell ≈ {area ? area.toFixed(1) : "—"} km². {p.size === 1 ? "Matches the source’s 0.01° rounding: one reported coordinate per cell." : "Groups up to four reported coordinates."}</p>
+        <p className="field-hint num">One cell ≈ {area ? area.toFixed(1) : "—"} km². {p.structureMode ? "Cell area varies with latitude." : p.size === 1 ? "Matches the source’s 0.01° rounding: one reported coordinate per cell." : "Groups up to four reported coordinates."}</p>
         <ul className="density-legend" data-testid="density-legend" aria-label="Density key">
           {BIN_LABELS.map((l, i) => <li key={l}><span className={`dens-swatch dens-swatch--${i}`} aria-hidden />{l}</li>)}
           <li className="density-legend-unit">records per cell</li>
         </ul>
-        <ul className="density-notes">
+        {!p.structureMode && <ul className="density-notes">
           <li><span className="dens-swatch dens-swatch--partial" aria-hidden />Dashed edge: cell extends beyond the study area</li>
           <li><span className="dens-swatch dens-swatch--mask" aria-hidden />Dimmed: outside the loaded dataset{p.scopeAreaKm2 ? ` (study area ${Math.round(p.scopeAreaKm2)} km²)` : ""}</li>
-        </ul>
+        </ul>}
       </Section>
 
       <section className="density-inspect" aria-live="polite" data-testid="density-inspect">
@@ -286,8 +290,8 @@ export function DensityPanel(p: DensityProps) {
           <>
             <div className="list-head">Selected cell <button type="button" className="link-btn" onClick={() => p.onSelect(null)}>Clear</button></div>
             <h3 className="density-inspect-title num" data-testid="density-selected">{sel.records} records · {sel.coordinates} reported {sel.coordinates === 1 ? "coordinate" : "coordinates"}</h3>
-            <p className="field-hint num">{sel.bounds[1].toFixed(3)}–{sel.bounds[3].toFixed(3)}° N, {sel.bounds[0].toFixed(3)}–{sel.bounds[2].toFixed(3)}° E · {sel.areaKm2.toFixed(1)} km² · {COVERAGE_TEXT[sel.coverage]}</p>
-            {sel.records > 0 ? (
+            <p className="field-hint num">{sel.bounds[1].toFixed(3)}–{sel.bounds[3].toFixed(3)}° N, {sel.bounds[0].toFixed(3)}–{sel.bounds[2].toFixed(3)}° E · {sel.areaKm2.toFixed(1)} km² · {p.structureMode ? "OSM extract" : COVERAGE_TEXT[sel.coverage]}</p>
+            {p.structureMode ? <DataBreakdown title="Mapped feature types" rows={rows(sel.operators).map((row) => ({ ...row, label: kindLabel(row.label) }))} /> : sel.records > 0 ? (
               <>
                 <DataBreakdown title="Radio technology" rows={rows(sel.radios)} />
                 <DataBreakdown title="Network operators" rows={rows(sel.operators)} />
@@ -298,12 +302,12 @@ export function DensityPanel(p: DensityProps) {
       </section>
 
       {p.actions}
-      <FilterBlock f={p.filters} />
+      {!p.structureMode && <FilterBlock f={p.filters} />}
       <details className="more" data-testid="density-all">
-        <summary>All cells<span className="more-meta num">{p.cells.length}</span><ChevronDown size={16} className="more-chevron" aria-hidden /></summary>
-        <div className="more-body"><DensityTable cells={p.cells} selected={p.selected} onSelect={p.onSelect} /></div>
+        <summary>{p.structureMode ? "Top 100 recorded cells" : "All cells"}<span className="more-meta num">{p.cells.length}</span><ChevronDown size={16} className="more-chevron" aria-hidden /></summary>
+        <div className="more-body"><DensityTable cells={p.cells} selected={p.selected} onSelect={p.onSelect} limit={p.structureMode ? 100 : undefined} /></div>
       </details>
-      <p className="footnote">Aggregation unit: {unit} latitude × longitude, aligned to the source’s rounding lattice. {s.outsideRecords ? `${s.outsideRecords} records lie outside the study area.` : ""}</p>
+      <p className="footnote">Aggregation unit: {unit} latitude × longitude{p.structureMode ? "." : ", aligned to the source’s rounding lattice."} {s.outsideRecords ? `${s.outsideRecords} records lie outside the study area.` : ""}</p>
     </>
   );
 }

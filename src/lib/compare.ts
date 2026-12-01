@@ -1,7 +1,7 @@
 import { coordKey } from "./aggregate";
 import { brandKey, UNKNOWN_BRAND } from "./operator-identity";
 import { distanceMeters } from "./geo";
-import { scanScopeStatus, type ScopeStatus } from "./scope";
+import { scanRegionsStatus, type ScopeStatus } from "./scope";
 import { RADIOS, type BBox, type SignalRecord } from "./types";
 
 /** Operator key used across Signal: the documented brand identity (src/lib/operator-identity.ts). */
@@ -70,14 +70,16 @@ export function compareOperators(
   cells: readonly SignalRecord[],
   a: string,
   b: string,
-  opts: { scan?: { centre: { lat: number; lon: number }; radiusM: number } | null; scopeBbox?: BBox | null } = {},
+  opts: { scan?: { centre: { lat: number; lon: number }; radiusM: number } | null; scopeBbox?: BBox | null; scopeRegions?: readonly BBox[]; operatorOf?: typeof operatorKey } = {},
 ): Comparison {
+  const regions = opts.scopeRegions ?? (opts.scopeBbox ? [opts.scopeBbox] : []);
   const radios = radiosFor(cells);
   const inScope = opts.scan
     ? cells.filter((r) => distanceMeters(opts.scan!.centre, r) <= opts.scan!.radiusM)
     : cells;
-  const recsA = inScope.filter((r) => operatorKey(r) === a);
-  const recsB = inScope.filter((r) => operatorKey(r) === b);
+  const resolve = opts.operatorOf ?? operatorKey;
+  const recsA = inScope.filter((r) => resolve(r) === a);
+  const recsB = inScope.filter((r) => resolve(r) === b);
   const byLoc = new Map<string, CompareLocation>();
   const add = (r: SignalRecord, side: "a" | "b") => {
     const key = coordKey(r.lat, r.lon);
@@ -99,7 +101,7 @@ export function compareOperators(
     onlyB: locations.filter((l) => l.kind === "b").length,
     locations,
     scope: opts.scan
-      ? { kind: "scan", status: opts.scopeBbox ? scanScopeStatus(opts.scan.centre, opts.scan.radiusM, opts.scopeBbox) : null, centre: opts.scan.centre, radiusM: opts.scan.radiusM }
+      ? { kind: "scan", status: regions.length ? scanRegionsStatus(opts.scan.centre, opts.scan.radiusM, regions) : null, centre: opts.scan.centre, radiusM: opts.scan.radiusM }
       : { kind: "study", status: null, centre: null, radiusM: null },
   };
 }

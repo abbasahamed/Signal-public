@@ -2,12 +2,19 @@
 
 **Understand your connection.**
 
-Signal is a map-first cellular infrastructure explorer and client-side connection diagnostics application for Kattankulathur and the Chennai–Chengalpattu region. Built for JioCoder Hackathon 2026.
+Signal is a map-first telecom infrastructure explorer and client-side connection diagnostics application for India. It combines nationwide OpenStreetMap telecom features with a separate OpenCelliD study around Kattankulathur. Built for JioCoder Hackathon 2026.
 
-- **Live App:** https://signal-alpha-dusky.vercel.app
+- [Current public release · v0.8.4-rc.8](https://signal-alpha-dusky.vercel.app)
+- **India release candidate** · v0.9.0-rc.1
 - **Source Licence:** [MIT License](LICENSE) (datasets, basemap tiles, map styles, and fonts retain their respective licences below)
 
-![Signal Explore workspace in light theme](docs/screenshots/readme/explore-desktop-light.webp)
+![Signal Explore showing mapped telecom features across India](docs/screenshots/readme/india-overview.webp)
+
+| Chennai | Mumbai | Delhi |
+| --- | --- | --- |
+| ![Chennai Explore and mapped telecom scan](docs/screenshots/readme/india-chennai.webp) | ![Mumbai Explore and mapped telecom scan](docs/screenshots/readme/india-mumbai.webp) | ![Delhi Explore and mapped telecom scan](docs/screenshots/readme/india-delhi.webp) |
+
+The city views use public city-centre coordinates. Explore shows **3,659 mapped features** from the India extract, with **1,021 cellular observations** available only in the Kattankulathur study. The regional workspace remains available at `/regional` in the India candidate.
 
 ## Problem Statement
 
@@ -17,7 +24,7 @@ Signal separates what is **recorded in public datasets** from what is **measured
 
 ## Product Overview
 
-Signal runs as a static-first Next.js application paired with a minimal, empty-body same-origin latency endpoint (`/api/measure/latency`). Public regional datasets are pre-built into versioned GeoJSON layers with a SHA-256 manifest, rendered in-browser via MapLibre GL JS, and queried client-side using geodesic calculations.
+Signal runs as a static-first Next.js application paired with a minimal, empty-body same-origin latency endpoint (`/api/measure/latency`). A versioned, SHA-256-verified static bundle loads the whole OSM extract once. MapLibre GL JS renders the data, and geodesic queries run in the browser. Location-centred views reuse that bundle.
 
 ### Four Workspaces
 
@@ -26,10 +33,10 @@ Signal runs as a static-first Next.js application paired with a minimal, empty-b
 | **Explore** | Inspect recorded infrastructure | Clustered OpenCelliD cells and OpenStreetMap (OSM) telecom structures, radio/operator filtering, Area Scan (minimum 1 km radius for 0.01°-rounded cells), and study-area scope status (`inside`, `partial`, `outside`). |
 | **Compare** | Contrast assignments and areas | **Network Compare** contrasts two operator/assignment selections (shared vs. exclusive positions); **Location Compare** contrasts two user-selected areas with **Data Confidence** dossiers. |
 | **Diagnose** | Measure the active HTTP path | **Stability Monitor** (same-origin `/api/measure/latency` jitter and latency series), **Stability-based Connection Doctor** and **Activity Readiness** with insufficient-evidence states where needed. Download and upload throughput are disabled in this release. |
-| **Insights** | Analyse corridors and density | **Route Intelligence** (straight-line waypoint corridor analysis with per-segment record counts) and **Density** grids across the study area. |
+| **Insights** | Analyse corridors and density | **Route Intelligence** (straight-line waypoint corridor analysis with per-segment record counts) and **Density** grids for mapped OSM features or the regional cellular study. |
 
 <details>
-<summary>Additional workspace screenshots (Dark theme, Chennai Central offline locate fixture, Compare, Insights, Diagnose, Mobile)</summary>
+<summary>Reference screenshots from the regional workspace</summary>
 
 | Explore (Dark · Kattankulathur) | Locate Me (Chennai Central landmark · Offline Map) |
 |---|---|
@@ -117,6 +124,7 @@ npm run data:scan
 | Layer | Records | Scope | Licence & Attribution |
 |---|---|---|---|
 | `ocid.geojson` | 1,021 estimated cells (27 positions) | Kattankulathur study area (`80.006, 12.786` to `80.074, 12.854`) | [OpenCelliD](https://opencellid.org), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes: filtered to region, normalised to Signal schema v1, ITU E.212 assignee names added. |
+| India OSM bundle | 3,659 mapped telecom features | Supported search envelope of the Geofabrik India extract | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Dataset notices](public/data/india/NOTICE.md) |
 | `osm.geojson` | 72 mapped telecom structures | Chennai–Chengalpattu region (`79.85, 12.55` to `80.40, 13.35`) | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). |
 | Basemap | Vector tiles & offline extract | Global (online) / regional extract (offline) | [OpenFreeMap](https://openfreemap.org) © OpenMapTiles, data © OpenStreetMap contributors ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)). See [Third-Party Notices](public/basemap/THIRD_PARTY_NOTICES.md). |
 
@@ -145,7 +153,7 @@ See [Data Limitations](docs/DATA_LIMITATIONS.md) for the complete list.
 ## Future Roadmap
 
 - **Throughput endpoint:** Deferred. An operator-authorised endpoint and verified resource limits are prerequisites.
-- **Full Regional Extracts:** Expand OpenCelliD coverage across the full Chennai–Chengalpattu bounding box via bulk export processing and PMTiles pre-tiling if feature counts exceed 10⁵.
+- **Nationwide cellular data.** A verified nationwide OpenCelliD export is pending.
 - **Cross-Browser & Field Validation:** Extend automated and manual verification beyond Chromium desktop/mobile emulation to Firefox, Safari, and physical mobile devices.
 
 ## Documentation

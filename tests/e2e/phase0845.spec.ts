@@ -3,7 +3,7 @@ import { idle, openPanel, RELEASE_VERSION, waitForMap } from "./helpers";
 
 test.describe("Phase 08.4.5 UI/UX polish", () => {
   test("accurate regional heading and build tag", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     await expect(page.getByTestId("study-eyebrow")).toHaveText("Cellular study area");
     await expect(page.locator("h1.overview-title")).toHaveText("Kattankulathur");
@@ -13,7 +13,7 @@ test.describe("Phase 08.4.5 UI/UX polish", () => {
   });
 
   test("dataset boundary is hidden by default in Explore, toggleable, and shown contextually", async ({ page, isMobile }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     const scopeFeatures = () => page.evaluate(async () => {
       const s = window.__signal!.map.getSource("scope") as { getData?: () => Promise<GeoJSON.GeoJSON> } | undefined;
@@ -47,7 +47,7 @@ test.describe("Phase 08.4.5 UI/UX polish", () => {
       return route.continue();
     });
 
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
     const beforeExternal = externalTileReqs;
 
@@ -88,7 +88,7 @@ test.describe("Phase 08.4.5 UI/UX polish", () => {
   });
 
   test("adaptive operator labels across zoom tiers and selected operator priority", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
 
     // Low zoom: minimal non-overlapping labels
@@ -124,7 +124,7 @@ test.describe("Phase 08.4.5 UI/UX polish", () => {
   test("manual panning is not interrupted during continuous location updates", async ({ page, context }) => {
     await context.grantPermissions(["geolocation"]);
     await context.setGeolocation({ latitude: 12.823, longitude: 80.044, accuracy: 25 });
-    await page.goto("/");
+    await page.goto("/regional");
     await waitForMap(page);
 
     await page.getByTestId("locate-me").click();

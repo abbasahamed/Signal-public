@@ -1,3 +1,4 @@
+import { DATA_STATE_LABEL } from "@/lib/spatial-evidence";
 /** The Connectivity Passport document: one renderer for preview, saved reports and print. Text only, never raw HTML. */
 import type { EvidenceSnapshot, Passport } from "@/lib/report/passport";
 import { Wordmark } from "./Brand";
@@ -72,7 +73,7 @@ function Evidence({ e }: { e: EvidenceSnapshot }) {
       <p className="pp-note">Based on {e.throughputAt ? `the connection test of ${when(e.throughputAt)}` : "no completed connection test"} and {e.stabilityAt ? `the stability session of ${when(e.stabilityAt)}` : "no stability session"}; separate sessions. Requirements cite published figures where they exist. No guarantee of app performance.</p>
     </>);
     case "scan": return (<>
-      <Figures items={[["Cell records", n(e.records)], ["Reported coordinates", n(e.coordinates)], ["Mapped structures (OSM)", n(e.structures)], ["Radius", km(e.radiusM)]]} />
+      <Figures items={[["Cell records", e.scope === "outside" ? "Unavailable" : n(e.records)], ["Reported coordinates", e.scope === "outside" ? "—" : n(e.coordinates)], ["Mapped structures (OSM)", e.structureScope === "outside" ? "Unavailable" : n(e.structures)], ["Radius", km(e.radiusM)]]} />
       <Table head={["Measure", "Value"]} rows={[["Centre", coord(e.centre)], ["Dataset scope", e.scope ? SCOPE[e.scope] : "—"], ["Filters", e.filtersActive ? "Explore filters were active" : "None"]]} />
       <Bars title="Radio technology" data={e.radios} />
       <Bars title="Network operators" data={e.operators} />
@@ -85,22 +86,30 @@ function Evidence({ e }: { e: EvidenceSnapshot }) {
     case "location-compare": return (<>
       <Table head={["", `A · ${e.a.spec.label}`, `B · ${e.b.spec.label}`]} rows={[
         ["Centre", coord(e.a.spec), coord(e.b.spec)], ["Radius", km(e.a.spec.radiusM), km(e.b.spec.radiusM)], ["Area", `${n(e.a.areaKm2, 1)} km²`, `${n(e.b.areaKm2, 1)} km²`],
-        ["Cell records", n(e.a.records), n(e.b.records)], ["Reported coordinates", n(e.a.coordinates), n(e.b.coordinates)],
+        ["Cell records", e.a.scope === "outside" ? "Unavailable" : n(e.a.records), e.b.scope === "outside" ? "Unavailable" : n(e.b.records)], ["Reported coordinates", e.a.scope === "outside" ? "—" : n(e.a.coordinates), e.b.scope === "outside" ? "—" : n(e.b.coordinates)],
         ["Records per km² (descriptive)", n(e.a.perKm2InScope, 1), n(e.b.perKm2InScope, 1)], ["Dataset scope", e.a.scope ? SCOPE[e.a.scope] : "—", e.b.scope ? SCOPE[e.b.scope] : "—"],
-        ["Mapped structures (OSM)", n(e.a.structures), n(e.b.structures)]]} />
+        ["Mapped structures (OSM)", e.a.structureScope === "outside" ? "Unavailable" : n(e.a.structures), e.b.structureScope === "outside" ? "Unavailable" : n(e.b.structures)]]} />
       <p className="pp-note">{e.records.both} records lie in both areas; {e.records.union} distinct records overall. {e.equalRadii ? "Equal areas." : "Unequal areas: compare per-km² figures."} Counts are not network quality.</p>
     </>);
     case "route": return (<>
-      <Figures items={[["Path length", km(e.lengthM)], ["Cell records in corridor", n(e.records)], ["Reported coordinates", n(e.coordinates)], ["Corridor", `±${km(e.halfWidthM)}`]]} />
+      <Figures items={[["Path length", km(e.lengthM)], ["Cell records in corridor", e.availability === "outside" ? "Unavailable" : n(e.records)], ["Reported coordinates", e.availability === "outside" ? "—" : n(e.coordinates)], ["Corridor", `±${km(e.halfWidthM)}`]]} />
+      {e.structureScope && <p className="pp-note">Mapped OSM structures in the corridor · {e.structureScope === "outside" ? "Unavailable" : n(e.structures)}.</p>}
       <p className="pp-note">A manually drawn geographic path, not road navigation. {e.waypoints.length ? `Waypoints: ${e.waypoints.map((w) => `${w.lat.toFixed(4)}, ${w.lon.toFixed(4)}`).join(" → ")}.` : "Waypoints excluded from this report."} {km(e.insideM)} of the path lies inside the study area.</p>
       <Table head={["#", "Along path", "Records", "Coordinates", "Evidence"]} rows={e.segments.map((s) => [s.index + 1, `${n(s.startM / 1000, 1)}–${n(s.endM / 1000, 1)} km`, n(s.records), n(s.coordinates), EVIDENCE[s.evidence] ?? s.evidence])} />
       <Bars title="Radio technology" data={e.radios} />
     </>);
     case "density": return (<>
-      <Figures items={[["Cell records", n(e.records)], ["Cells with records", n(e.cellsWithRecords)], ["Empty cells in study area", n(e.emptyInScope)], ["Grid", e.size === 1 ? "0.01°" : "0.02°"]]} />
+      <Figures items={[[e.source ? "Mapped telecom features" : "Cell records", n(e.records)], ["Cells with records", n(e.cellsWithRecords)], [e.source ? "Grid scope" : "Empty cells in study area", e.source ? "Recorded features only" : n(e.emptyInScope)], ["Grid", e.size === 1 ? "0.01°" : "0.02°"]]} />
       <Table caption="Cells with the most records" head={["Cell centre", "Records", "Coordinates", "Scope"]}
         rows={[...e.cells].sort((a, b) => b.records - a.records).slice(0, 10).map((c) => [`${c.centre.lat.toFixed(3)}, ${c.centre.lon.toFixed(3)}`, n(c.records), n(c.coordinates), SCOPE[c.coverage] ?? c.coverage])} />
-      <p className="pp-note">Filters: radio {e.filters.radio}, operator {e.filters.operator}. Counts of records per grid cell; not signal strength, coverage or tower count.</p>
+      <p className="pp-note">{e.source ? "Mapped OSM features per grid cell. Empty grid cells are omitted." : <>Filters: radio {e.filters.radio}, operator {e.filters.operator}. Counts of records per grid cell; not signal strength, coverage or tower count.</>}</p>
+    </>);
+    case "spatial-availability": return (<>
+      <ul>{e.datasets.map((source, i) => <li key={i}>
+        {source.attribution} · {source.dataset} · {source.version} · {source.licence} · {DATA_STATE_LABEL[source.state]}
+        {source.count !== null && ` · ${source.count.toLocaleString("en-IN")} recorded features`}
+      </li>)}</ul>
+      <p className="pp-note">Counts describe the selected source extract. Dataset availability does not establish infrastructure coverage.</p>
     </>);
     case "dossier": return (<>
       {e.dossier.sources.map((s) => <Table key={s.source} caption={s.name} head={["Characteristic", "Value", "Status"]} rows={s.items.map((i) => [i.label, i.value, STATUS[i.status]])} />)}
@@ -111,7 +120,7 @@ function Evidence({ e }: { e: EvidenceSnapshot }) {
 const GROUPS: { id: string; title: string; kinds: EvidenceSnapshot["kind"][]; lede?: string }[] = [
   { id: "measurements", title: "Connection measurements", kinds: ["throughput", "readiness"], lede: "These describe this device’s connection to the named endpoint at the time shown. They are not linked to any place in this report." },
   { id: "stability", title: "Stability analysis", kinds: ["stability"], lede: "Short-term variation of small HTTP requests. Request time is not ping; failed requests are not packet loss." },
-  { id: "geography", title: "Geographic infrastructure evidence", kinds: ["scan", "density", "dossier"], lede: "Crowdsourced cell records and mapped structures. These show where records were reported, not coverage or signal." },
+  { id: "geography", title: "Geographic infrastructure evidence", kinds: ["scan", "density", "dossier", "spatial-availability"], lede: "Crowdsourced cell records and mapped structures. These show where records were reported, not coverage or signal." },
   { id: "comparisons", title: "Network and location comparisons", kinds: ["network-compare", "location-compare"] },
   { id: "route", title: "Route analysis", kinds: ["route"] },
 ];
@@ -139,7 +148,7 @@ export function PassportDocument({ p }: { p: Passport }) {
           {p.summary && <p className="pp-lede">{p.summary}</p>}
           <p>This report contains {p.evidence.length === 0 ? "no evidence yet" : [
             [kinds(["throughput"]), "connection test"], [kinds(["stability"]), "stability session"], [kinds(["readiness"]), "activity assessment"],
-            [kinds(["scan", "density", "dossier"]), "geographic analysis"], [kinds(["network-compare", "location-compare"]), "comparison"], [kinds(["route"]), "route analysis"],
+            [kinds(["scan", "density", "dossier", "spatial-availability"]), "geographic analysis"], [kinds(["network-compare", "location-compare"]), "comparison"], [kinds(["route"]), "route analysis"],
           ].filter(([c]) => c).map(([c, l]) => `${c} ${l}${c === 1 ? "" : "s"}`).join(", ")}. Each item is a snapshot taken at the time shown and does not change afterwards.</p>
           {p.declaredContext && <p className="pp-declared" data-testid="pp-declared"><b>User-declared context, not independently verified:</b> {p.declaredContext}</p>}
         </section>

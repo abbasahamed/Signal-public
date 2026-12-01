@@ -11,7 +11,7 @@ const hv = (a: P, b: P) => { const R = 6371008.8, r = Math.PI / 180; const h = M
 const num = async (page: Page, id: string) => Number((await page.getByTestId(id).innerText()).replace(/,/g, ""));
 
 async function gotoLoc(page: Page, q = "") {
-  await page.goto(`/?w=compare&cm=loc${q}`);
+  await page.goto(`/regional?w=compare&cm=loc${q}`);
   await waitForMap(page);
   await expect(page.getByTestId("loc-compare")).toBeVisible();
 }
@@ -21,7 +21,7 @@ async function clickAt(page: Page, p: P) {
 }
 
 test("mode switching keeps both Compare modes' state", async ({ page }) => {
-  await page.goto("/?w=compare");
+  await page.goto("/regional?w=compare");
   await waitForMap(page);
   await expect(page.getByTestId("compare-view")).toBeVisible();
   await page.getByTestId("compare-mode").getByRole("radio", { name: "Locations" }).click();
@@ -143,7 +143,7 @@ test("Data Confidence from Compare, Explore and Insights: facts and statuses, no
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("evidence-dialog")).not.toBeVisible();
   // Explore
-  await page.goto("/");
+  await page.goto("/regional");
   await waitForMap(page);
   await openPanel(page);
   await page.getByTestId("overview").getByTestId("evidence-open").click();
@@ -151,7 +151,7 @@ test("Data Confidence from Compare, Explore and Insights: facts and statuses, no
   await expect(page.getByTestId("evidence").getByTestId("ev-records").first()).toContainText("1,021");
   await page.keyboard.press("Escape");
   // Insights
-  await page.goto("/?w=insights&im=density");
+  await page.goto("/regional?w=insights&im=density");
   await waitForMap(page);
   await openPanel(page);
   await page.getByTestId("insights").getByTestId("evidence-open").click();
@@ -234,7 +234,7 @@ test.describe("WebGL unavailable", () => {
     });
   });
   test("coordinate controls, comparison table and evidence work without the map", async ({ page }) => {
-    await page.goto("/?w=compare&cm=loc");
+    await page.goto("/regional?w=compare&cm=loc");
     await expect(page.getByTestId("map-fallback")).toBeVisible();
     await openPanel(page);
     await expect(page.getByTestId("area-pick-a")).toBeDisabled();

@@ -5,7 +5,7 @@
  */
 import type { LocationGroup } from "./aggregate";
 import { countBy, distanceMeters, isValidLatLon } from "./geo";
-import { scanScopeStatus } from "./scope";
+import { pointInScope, scanRegionsStatus, scanScopeStatus } from "./scope";
 import type { BBox, SignalRecord } from "./types";
 
 export type LatLon = { lat: number; lon: number };
@@ -163,6 +163,7 @@ export interface RouteAnalysis {
   nearestM: number | null;
   insideM: number;
   availability: Availability;
+  structureScope?: Availability;
   evidenceCounts: Record<Evidence, number>;
 }
 
@@ -183,11 +184,14 @@ export function analyseRoute(input: {
   halfWidthM: number;
   groups: readonly LocationGroup[];
   structures?: readonly SignalRecord[];
+  structureScope?: BBox | null;
   scopeBbox: BBox | null;
+  scopeRegions?: readonly BBox[];
   operatorOf: (r: SignalRecord) => string;
   segmentLengthM?: number;
 }): RouteAnalysis {
   const { waypoints: pts, halfWidthM, groups, scopeBbox } = input;
+  const regions = input.scopeRegions ?? (scopeBbox ? [scopeBbox] : []);
   if (!validateRoute(pts).ok) throw new Error("Invalid route");
   if (!Number.isFinite(halfWidthM) || halfWidthM <= 0) throw new Error("Invalid route corridor width");
   const segs = buildSegments(pts, input.segmentLengthM);
@@ -205,13 +209,15 @@ export function analyseRoute(input: {
   }
   hits.sort((a, b) => a.alongM - b.alongM || a.group.key.localeCompare(b.group.key));
 
+  const structureAvailability: Availability[] = [];
   const segments: SegmentResult[] = segs.map((s) => {
     const sh = hits.filter((h) => h.segment === s.index);
     const samples: LatLon[] = [];
     const n = Math.max(1, Math.ceil(s.lengthM / ROUTE_LIMITS.sampleStepM));
     for (let k = 0; k <= n; k++) samples.push(pointAlong(pts, s.startM + (s.lengthM * k) / n));
-    const avail = scopeBbox ? availabilityOf(samples.map((p) => scanScopeStatus(p, halfWidthM, scopeBbox))) : "outside";
-    const insideM = scopeBbox ? (s.lengthM * samples.filter((p) => p.lon >= scopeBbox[0] && p.lon <= scopeBbox[2] && p.lat >= scopeBbox[1] && p.lat <= scopeBbox[3]).length) / samples.length : 0;
+    if (input.structureScope) structureAvailability.push(availabilityOf(samples.map((p) => scanScopeStatus(p, halfWidthM, input.structureScope!))));
+    const avail = availabilityOf(samples.map((p) => scanRegionsStatus(p, halfWidthM, regions)));
+    const insideM = (s.lengthM * samples.filter((p) => pointInScope(p, regions)).length) / samples.length;
     const segNearest = groups.length ? Math.min(...groups.map((g) => pointToPath(g, s.coords).distanceM)) : null;
     const records = sh.reduce((a, h) => a + h.group.records.length, 0);
     return { ...s, hits: sh, records, coordinates: sh.length, nearestM: segNearest, availability: avail, insideM, evidence: evidenceOf(records, avail) };
@@ -229,6 +235,7 @@ export function analyseRoute(input: {
     radios: countBy(recs, (r) => r.radio), operators: countBy(recs, input.operatorOf), structures, nearestM,
     insideM: segments.reduce((a, s) => a + s.insideM, 0),
     availability: availabilityOf(segments.map((s) => s.availability)),
+    ...(input.structureScope ? { structureScope: availabilityOf(structureAvailability) } : {}),
     evidenceCounts,
   };
 }

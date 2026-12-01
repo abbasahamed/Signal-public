@@ -17,11 +17,13 @@ export type InfrastructureKind =
   | "communication_tower" // man_made=tower + tower:type=communication
   | "communication_mast" // man_made=mast + tower:type=communication
   | "telecom_facility" // telecom=* (exchange, data centre, ...) — not a radio site
-  | "other_tagged"; // carries communication:mobile_phone but no structure tag
+  | "other_tagged" // carries communication:mobile_phone but no structure tag
+  | "telecom_cable_or_line"; // tagged non-radio lines or equipment
 
 export type UncertaintyKind =
   | "source_range_estimate" // OpenCelliD `range`: approximation around estimated position, metres
   | "mapped_position" // OSM: contributor-placed position, no stated accuracy
+  | "geometry_representative_point" // published point representing a non-point geometry
   | "polygon_centroid"; // OSM way/relation reduced to its centre
 
 export interface LocationUncertainty {
@@ -47,6 +49,8 @@ export interface SignalRecord {
   recordType: RecordType;
   mcc: number | null;
   mnc: number | null;
+  /** Original code text when the source supplies it, including leading zeroes. */
+  mncRaw?: string;
   /** Network operator resolved only from the verified MCC/MNC table; else null. */
   networkOperator: string | null;
   /** Owner/operator of a physical structure as tagged in OSM (e.g. a tower company). */
