@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "region": {
+    "id": "chennai-chengalpattu",
+    "name": "Chennai, Chengalpattu & Kattankulathur",
+    "bbox": [
+      79.85,
+      12.55,
+      80.4,
+      13.35
+    ]
+  },
+  "generatedAt": "2026-11-30T16:50:56.852Z",
+  "layers": [
+    {
+      "id": "ocid",
+      "file": "ocid.geojson",
+      "source": "opencellid",
+      "recordType": "estimated_cell",
+      "licence": "CC-BY-SA-4.0",
+      "attribution": {
+        "text": "Cell data from OpenCelliD, licensed under CC BY-SA 4.0. Changes: filtered to region, normalised to Signal schema v1, ITU E.212 assignee names added.",
+        "url": "https://opencellid.org",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "acquiredAt": "2026-11-30T16:48:33.731Z",
+      "sourceSnapshotAt": null,
+      "recordCount": 1021,
+      "dataBbox": [
+        80.01,
+        12.79,
+        80.07,
+        12.85
+      ],
+      "sha256": "c5200a04f27c65ab1c6cf3b84379f96edbd2c0faf940150167c1c4fa1616aefa",
+      "bytes": 693310,
+      "scope": {
+        "description": "OpenCelliD API study area around Kattankulathur (complete per-box against getInAreaSize). Not region-wide.",
+        "bbox": [
+          80.006,
+          12.786,
+          80.074,
+          12.854
+        ]
+      },
+      "coordinatePrecisionDecimals": 2
+    },
+    {
+      "id": "osm",
+      "file": "osm.geojson",
+      "source": "openstreetmap",
+      "recordType": "mapped_infrastructure",
+      "licence": "ODbL-1.0",
+      "attribution": {
+        "text": "© OpenStreetMap contributors",
+        "url": "https://www.openstreetmap.org/copyright",
+        "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+      },
+      "acquiredAt": "2026-11-30T16:29:23.297Z",
+      "sourceSnapshotAt": "2026-07-24T11:04:51Z",
+      "recordCount": 72,
+      "dataBbox": [
+        79.8772122,
+        12.5971789,
+        80.2940291,
+        13.3408061
+      ],
+      "sha256": "abb732a327f404b4e26511d5ce202ffd30124d5bc60baefe9ff88ede65760c9f",
+      "bytes": 52809
+    }
+  ],
+  "blocked": []
+}

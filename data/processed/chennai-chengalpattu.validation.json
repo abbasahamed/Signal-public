@@ -1,0 +1,217 @@
+{
+  "generatedAt": "2026-11-30T16:50:56.852Z",
+  "region": {
+    "id": "chennai-chengalpattu",
+    "name": "Chennai, Chengalpattu & Kattankulathur",
+    "bbox": [
+      79.85,
+      12.55,
+      80.4,
+      13.35
+    ]
+  },
+  "layers": {
+    "ocid": {
+      "rawFile": "data/raw/opencellid-api/study-2026-11-30T16-48-33-731Z.json",
+      "rawRows": 1021,
+      "rejected": {},
+      "normalised": 1021,
+      "outsideRegion": 0,
+      "dedupe": {
+        "input": 1021,
+        "output": 1021,
+        "exactDuplicates": 0,
+        "conflictingDuplicates": 0
+      },
+      "final": 1021,
+      "stats": {
+        "dataBbox": [
+          80.01,
+          12.79,
+          80.07,
+          12.85
+        ],
+        "uniqueIds": 1021,
+        "uniqueCoordinates": 27,
+        "lastUpdated": {
+          "min": null,
+          "max": null
+        },
+        "missing": {
+          "mcc": 0,
+          "mnc": 0,
+          "networkOperator": 134,
+          "infrastructureOperator": 1021,
+          "infrastructureKind": 1021,
+          "mobilePhoneTagged": 1021,
+          "radio": 0,
+          "cellId": 0,
+          "areaCode": 0,
+          "unit": 1021,
+          "observationCount": 1021,
+          "sourceRangeMeters": 0,
+          "firstSeenAt": 1021,
+          "lastUpdatedAt": 1021,
+          "name": 1021
+        },
+        "radio": {
+          "GSM": 376,
+          "LTE": 312,
+          "UMTS": 333
+        },
+        "mccMnc": {
+          "404-40": 405,
+          "404-41": 114,
+          "404-43": 4,
+          "404-64": 66,
+          "404-84": 220,
+          "404-94": 8,
+          "405-20": 27,
+          "405-35": 6,
+          "405-44": 37,
+          "405-852": 48,
+          "405-869": 86
+        },
+        "networkOperator": {
+          "Bharti Airtel Ltd.": 413,
+          "Aircell Cellular Ltd": 114,
+          "Hutchison Essar Cellular Ltd.": 4,
+          "BSNL": 66,
+          "Hutchison Essar South Ltd.": 220,
+          "Reliance Communications Ltd/GSM": 27,
+          "Tata Teleservices Ltd/GSM": 43,
+          "unknown": 134
+        },
+        "networkOperatorResolved": 887,
+        "uniqueSites": "not derivable: cells ≠ towers",
+        "rangeMeters": {
+          "577": 1,
+          "1000": 977,
+          "1013": 1,
+          "1023": 1,
+          "1036": 1,
+          "1067": 1,
+          "1070": 1,
+          "1145": 1,
+          "1198": 1,
+          "1229": 1,
+          "1367": 1,
+          "1447": 1,
+          "1504": 1,
+          "1576": 1,
+          "1581": 1,
+          "1587": 1,
+          "1601": 1,
+          "1762": 1,
+          "1804": 1,
+          "1847": 1,
+          "1925": 1,
+          "2078": 1,
+          "2099": 1,
+          "2119": 1,
+          "2157": 1,
+          "2220": 1,
+          "2306": 1,
+          "2681": 1,
+          "3237": 1,
+          "4920": 1,
+          "5553": 1,
+          "10216": 1,
+          "10430": 1,
+          "10575": 1,
+          "10701": 1,
+          "10784": 1,
+          "13279": 1,
+          "13667": 1,
+          "13695": 1,
+          "14459": 1,
+          "16878": 1,
+          "18407": 1,
+          "18565": 1,
+          "30704": 1,
+          "34624": 1
+        },
+        "observationCount": {
+          "known": 0,
+          "min": null,
+          "p50": null,
+          "p90": null,
+          "max": null
+        },
+        "coordinateDecimals": {
+          "2": 1021
+        }
+      }
+    },
+    "osm": {
+      "rawFile": "data/raw/osm/chennai-chengalpattu-2026-11-30T16-29-23-297Z.json",
+      "rawRows": 72,
+      "rejected": {},
+      "normalised": 72,
+      "outsideRegion": 0,
+      "dedupe": {
+        "input": 72,
+        "output": 72,
+        "exactDuplicates": 0,
+        "conflictingDuplicates": 0
+      },
+      "final": 72,
+      "stats": {
+        "dataBbox": [
+          79.8772122,
+          12.5971789,
+          80.2940291,
+          13.3408061
+        ],
+        "uniqueIds": 72,
+        "uniqueCoordinates": 72,
+        "lastUpdated": {
+          "min": "2018-05-01T21:07:49.000Z",
+          "max": "2026-07-06T20:59:04.000Z"
+        },
+        "missing": {
+          "mcc": 72,
+          "mnc": 72,
+          "networkOperator": 72,
+          "infrastructureOperator": 61,
+          "infrastructureKind": 0,
+          "mobilePhoneTagged": 59,
+          "radio": 72,
+          "cellId": 72,
+          "areaCode": 72,
+          "unit": 72,
+          "observationCount": 72,
+          "sourceRangeMeters": 72,
+          "firstSeenAt": 72,
+          "lastUpdatedAt": 0,
+          "name": 52
+        },
+        "infrastructureKind": {
+          "communication_mast": 17,
+          "communication_tower": 35,
+          "telecom_facility": 20
+        },
+        "elementType": {
+          "node": 53,
+          "way": 19
+        },
+        "mobilePhoneTagged": {
+          "true": 13,
+          "unknown": 59
+        },
+        "infrastructureOperator": {
+          "unknown": 61,
+          "MilkyUpizise": 1,
+          "BSNL": 1,
+          "NTT": 3,
+          "Reliance": 1,
+          "CtrlS": 1,
+          "Iron Mountain": 3,
+          "Colt": 1
+        }
+      }
+    }
+  },
+  "blocked": [],
+  "manifestProblems": []
+}

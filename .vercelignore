@@ -1,0 +1,8 @@
+docs/screenshots/
+docs/reports/
+tests/
+.ui-check/
+data/raw/
+public/vendor/
+
+.env*
