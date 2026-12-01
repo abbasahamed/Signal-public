@@ -29,19 +29,21 @@ Signal runs as a static-first Next.js application paired with a minimal, empty-b
 | **Insights** | Analyse corridors and density | **Route Intelligence** (straight-line waypoint corridor analysis with per-segment record counts) and **Density** grids across the study area. |
 
 <details>
-<summary>Additional workspace screenshots (Dark theme, Compare, Insights, Diagnose, Mobile)</summary>
+<summary>Additional workspace screenshots (Dark theme, Chennai Central offline locate fixture, Compare, Insights, Diagnose, Mobile)</summary>
 
-| Explore (Dark) | Explore (Located · Offline Map) |
+| Explore (Dark · Kattankulathur) | Locate Me (Chennai Central landmark · Offline Map) |
 |---|---|
-| ![Explore dark theme](docs/screenshots/readme/explore-desktop-dark.webp) | ![Explore located offline map](docs/screenshots/readme/explore-located-offline.webp) |
+| ![Explore dark theme over Kattankulathur](docs/screenshots/readme/explore-desktop-dark.webp) | ![Explore Locate Me at Chennai Central landmark using offline regional basemap](docs/screenshots/readme/explore-located-offline.webp) |
 
-| Location Compare | Route Intelligence |
-|---|---|
-| ![Location Compare](docs/screenshots/readme/compare-locations.webp) | ![Route Intelligence](docs/screenshots/readme/insights-route.webp) |
+*Locate Me above uses a synthetic **Chennai Central** (`13.0827° N, 80.2707° E`) landmark fixture to demonstrate the offline regional basemap and honest outside-dataset notice (`~33.2 km` from Kattankulathur; zero fabricated cellular records).*
 
-| Diagnose (Ready State) | Mobile Explore (390px) |
+| Location Compare (Kattankulathur study area) | Route Intelligence (5.87 km Kattankulathur corridor) |
 |---|---|
-| ![Diagnose ready state](docs/screenshots/readme/diagnose-ready.webp) | ![Mobile Explore](docs/screenshots/readme/mobile-explore.webp) |
+| ![Location Compare in Kattankulathur study area](docs/screenshots/readme/compare-locations.webp) | ![Route Intelligence 5.87 km corridor in Kattankulathur](docs/screenshots/readme/insights-route.webp) |
+
+| Diagnose (30s Stability Monitor · Throughput Disabled) | Mobile Explore (390px · Kattankulathur) |
+|---|---|
+| ![Diagnose 30-second Stability Monitor session](docs/screenshots/readme/diagnose-ready.webp) | ![Mobile Explore 390px over Kattankulathur](docs/screenshots/readme/mobile-explore.webp) |
 
 </details>
 
@@ -77,7 +79,7 @@ flowchart LR
 - **Mapping & Geospatial:** MapLibre GL JS 6.20.0 (local worker build step), `@turf/distance`, `@turf/circle`, OpenFreeMap (Positron and Dark basemaps, plus a 9.5 MB offline regional extract)
 - **Diagnostics Engine:** `@cloudflare/speedtest` 1.17.0 (lazy-loaded on demand; throughput disabled unless explicitly configured)
 - **Typography & Icons:** `@fontsource-variable/inter`, `lucide-react`
-- **Testing & Quality:** Vitest 5.1.2 (205 unit tests), Playwright 1.65.1 + `@axe-core/playwright` (216 browser tests), ESLint 9
+- **Testing & Quality:** Vitest 5.1.2 (227 unit tests), Playwright 1.65.1 + `@axe-core/playwright` (274 browser tests), ESLint 9
 
 ## Local Setup & Commands
 
@@ -93,9 +95,9 @@ npm run dev            # http://localhost:3000 (copies MapLibre worker via prede
 ```bash
 npm run typecheck      # TypeScript check (tsc --noEmit)
 npm run lint           # ESLint
-npm test               # 205 Vitest unit tests
+npm test               # 227 Vitest unit tests
 npm run build          # Production build (copies MapLibre worker via prebuild)
-npm run test:e2e       # 216 Playwright browser tests (34 intentional skips)
+npm run test:e2e       # 274 Playwright browser tests (36 intentional skips)
 ```
 
 ### Offline Data Pipeline (Optional)
